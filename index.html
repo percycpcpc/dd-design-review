@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dice &amp; Destiny — Design Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700;9..144,900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0e0d;
+    --bg2:#121514;
+    --surface:#181c1a;
+    --line:#2a2f2c;
+    --ink:#f0ead9;
+    --muted:#9a9484;
+    --faint:#6b665a;
+    --gold:#e3b34c;
+    --gold-dim:#8a6f35;
+    --red:#d4573a;
+    --green:#69b48d;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Space Grotesk",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;background:var(--bg);overflow:hidden;}
+  body{font-family:var(--sans);color:var(--ink);}
+
+  /* ---- fixed 1920x1080 canvas, scaled to fit ---- */
+  #stage{
+    position:absolute;top:50%;left:50%;width:1920px;height:1080px;
+    transform-origin:center center;
+  }
+  .slide{
+    position:absolute;inset:0;display:none;
+    padding:96px 120px 120px;
+    background:
+      radial-gradient(1200px 700px at 85% -10%, rgba(227,179,76,.05), transparent 60%),
+      var(--bg);
+  }
+  .slide.active{display:flex;flex-direction:column;}
+
+  /* chrome */
+  #progress{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);width:0%;transition:width .35s ease;z-index:50;}
+  #hud{
+    position:absolute;bottom:44px;left:120px;right:120px;display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--mono);font-size:15px;color:var(--faint);z-index:40;pointer-events:none;
+  }
+  #hud .keys span{border:1px solid var(--line);border-radius:5px;padding:2px 8px;margin:0 2px;color:var(--muted);}
+  .pagenum{color:var(--muted);}
+  .pagenum b{color:var(--gold);font-weight:600;}
+
+  /* shared bits */
+  .kicker{font-family:var(--mono);font-size:15px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+  .kicker .sep{color:var(--faint);}
+  h1{font-family:var(--serif);font-weight:900;font-size:120px;line-height:.98;letter-spacing:-.01em;}
+  h2{font-family:var(--serif);font-weight:700;font-size:64px;line-height:1.04;letter-spacing:-.01em;max-width:1200px;}
+  .lede{font-size:24px;color:var(--muted);max-width:820px;line-height:1.5;margin-top:26px;}
+  .row{display:flex;gap:28px;flex:1;min-height:0;margin-top:48px;}
+  .col{flex:1;min-width:0;}
+  .label{font-family:var(--mono);font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin-bottom:14px;}
+
+  .chip{
+    display:inline-block;font-family:var(--mono);font-size:14px;color:var(--muted);
+    border:1px solid var(--line);border-radius:6px;padding:5px 10px;margin:0 8px 8px 0;
+    background:rgba(255,255,255,.015);
+  }
+  .chip b{color:var(--ink);font-weight:600;}
+
+  .panel{
+    border:1px solid var(--line);border-radius:14px;padding:28px 32px;background:var(--surface);
+  }
+  .panel p{font-size:21px;line-height:1.55;color:#cfc9b8;}
+  .panel.why{border-left:3px solid var(--red);}
+  .panel.fix{border-left:3px solid var(--gold);}
+  .panel.fix .label{color:var(--gold-dim);}
+
+  .bigstat{display:flex;align-items:baseline;gap:16px;margin:18px 0;}
+  .bigstat .n{font-family:var(--serif);font-weight:900;font-size:76px;line-height:1;color:var(--ink);}
+  .bigstat .n.bad{color:var(--red);}
+  .bigstat .n.good{color:var(--green);}
+  .bigstat .d{font-size:18px;color:var(--muted);max-width:300px;line-height:1.35;}
+
+  .vs{display:flex;gap:24px;align-items:stretch;margin:10px 0 6px;}
+  .vs .side{flex:1;padding:20px 24px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.015);}
+  .vs .side h4{font-family:var(--mono);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:8px;}
+  .vs .side .v{font-family:var(--serif);font-weight:700;font-size:40px;}
+  .vs .side .v.bad{color:var(--red);}
+  .vs .side .v.good{color:var(--green);}
+  .vs .side .s{font-size:15px;color:var(--muted);margin-top:4px;}
+
+  .rankbadge{
+    position:absolute;top:96px;right:120px;text-align:right;
+  }
+  .rankbadge .num{font-family:var(--serif);font-weight:900;font-size:150px;line-height:.9;color:transparent;-webkit-text-stroke:1.5px var(--gold-dim);}
+  .consensus{margin-top:10px;font-family:var(--mono);font-size:14px;color:var(--gold);}
+  .consensus .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-left:6px;}
+  .consensus .dot.off{background:var(--line);}
+
+  .reviewer{
+    display:flex;align-items:center;gap:18px;border:1px solid var(--line);border-radius:12px;
+    padding:22px 28px;background:var(--surface);
+  }
+  .reviewer .avatar{
+    width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;
+    font-family:var(--mono);font-weight:600;font-size:16px;color:var(--bg);
+  }
+  .reviewer .avatar.a1{background:var(--gold);}
+  .reviewer .avatar.a2{background:#b98bd6;}
+  .reviewer .avatar.a3{background:#6fa8c9;}
+  .reviewer h4{font-size:21px;font-weight:700;}
+  .reviewer p{font-size:16px;color:var(--muted);margin-top:2px;}
+
+  .road{display:flex;flex-direction:column;gap:0;}
+  .roaditem{display:flex;gap:28px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line);}
+  .roaditem .stepno{font-family:var(--mono);font-size:15px;color:var(--gold);width:64px;flex:none;}
+  .roaditem h4{font-family:var(--serif);font-size:30px;font-weight:700;flex:1;}
+  .roaditem p{font-size:16px;color:var(--muted);max-width:560px;line-height:1.45;}
+  .roaditem .who{font-family:var(--mono);font-size:13px;color:var(--faint);width:170px;flex:none;text-align:right;}
+
+  .footnote{font-family:var(--mono);font-size:14px;color:var(--faint);margin-top:34px;}
+
+  @media (prefers-reduced-motion: reduce){
+    #progress{transition:none;}
+  }
+  @media print{
+    html,body{overflow:visible;height:auto;}
+    #stage{position:static;transform:none !important;width:auto;height:auto;}
+    .slide{position:relative;display:flex !important;page-break-after:always;height:1080px;}
+    #hud,#progress{display:none;}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 01 · TITLE -->
+  <section class="slide" data-id="title">
+    <div class="kicker">Nutshell Studio <span class="sep">/</span> ult-slot <span class="sep">/</span> main @ 9ed5fca</div>
+    <h1>Dice &amp;<br>Destiny</h1>
+    <p class="lede">Full-game design review. Three independent AI reviewers read the entire codebase — here is what actually needs fixing, ranked by player impact.</p>
+    <div class="row" style="align-items:flex-end;">
+      <div class="col" style="display:flex;gap:20px;">
+        <div class="reviewer"><div class="avatar a1">K3.1</div><div><h4>Kimi K3.1 Pro</h4><p>economy · save integrity · feature debt</p></div></div>
+        <div class="reviewer"><div class="avatar a2">A</div><div><h4>GPT-6.3 Astra</h4><p>systems design · determinism · performance</p></div></div>
+        <div class="reviewer"><div class="avatar a3">AGY</div><div><h4>Gemini 4 Neon</h4><p>progression pacing · UX · architecture</p></div></div>
+      </div>
+    </div>
+    <div class="footnote">Static review — Unity EditMode/PlayMode tests not run on this machine. Benchmark figures from Tools/Verification campaigns.</div>
+  </section>
+
+  <!-- 02 · METHOD -->
+  <section class="slide" data-id="method">
+    <div class="kicker">Method</div>
+    <h2>Three reviewers, one question:<br>what hurts players most?</h2>
+    <div class="row">
+      <div class="col panel">
+        <div class="label">The brief</div>
+        <p>Each reviewer independently produced a ranked top-5 with file:line evidence, player impact, and one concrete fix. Read-only — no edits, no commits.</p>
+      </div>
+      <div class="col panel">
+        <div class="label">What agreement means</div>
+        <p>Findings two unrelated models both reach independently are treated as high-confidence. <b style="color:var(--gold)">3/3 consensus items lead the list.</b></p>
+      </div>
+      <div class="col panel">
+        <div class="label">Data caveat</div>
+        <p>Latest campaign benchmarks cover <b>256 ranks</b>; the tree now has <b>263</b>. Pacing numbers are directional, not exact for the current build.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · FINDING 1 -->
+  <section class="slide" data-id="f1">
+    <div class="rankbadge"><div class="num">1</div><div class="consensus">K3.1 · ASTRA · AGY <span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+    <div class="kicker">Finding 01 · Difficulty scaling</div>
+    <h2>Day targets scale with rank <em style="font-style:italic;color:var(--gold)">count</em>, not income</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Evidence</div>
+        <div class="bigstat"><div class="n bad">42%</div><div class="d">daily target growth, hard-coded through Day 60</div></div>
+        <div class="bigstat"><div class="n bad">$175K→$470K</div><div class="d">Day 5+ target jump from just 15 convenience ranks</div></div>
+        <span class="chip">CabinetRules.cs:81–137</span><span class="chip">CabinetSession.cs:394</span><span class="chip">SkillProgress.cs:50</span>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:22px;">
+        <div class="panel why"><div class="label">Why players care</div>
+          <p>A quality-of-life upgrade raises tomorrow's goal as much as an economic one. Buying the "wrong" tile — or just aiming weakly — snowballs into a death spiral.</p>
+        </div>
+        <div class="panel fix"><div class="label">Fix</div>
+          <p>Forecast targets from <b>realized per-shot earnings</b> of the installed build (weight ranks by contribution). Then re-validate every shot style against the 263-rank campaign.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · FINDING 2 -->
+  <section class="slide" data-id="f2">
+    <div class="rankbadge"><div class="num">2</div><div class="consensus">AGY · K3.1 <span class="dot"></span><span class="dot"></span><span class="dot off"></span></div></div>
+    <div class="kicker">Finding 02 · Risk / reward</div>
+    <h2>Double Down is a mathematically losing bet</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">The offer</div>
+        <div class="vs">
+          <div class="side"><h4>You pay</h4><div class="v bad">2× target</div><div class="s">+ roulette wipe on miss</div></div>
+          <div class="side"><h4>You get</h4><div class="v">+20%</div><div class="s">of base target, wallet only</div></div>
+        </div>
+        <span class="chip">CabinetRules.cs:20–25</span><span class="chip">CabinetSession.cs:350–366</span>
+        <div class="label" style="margin-top:26px;">Benchmark: smart selective doubling vs never doubling</div>
+        <div class="vs">
+          <div class="side"><h4>Double smart</h4><div class="v bad">251 min · 7 restarts</div><div class="s">86% clear rate — and still slower</div></div>
+          <div class="side"><h4>Never double</h4><div class="v good">239.5 min · 5.5 restarts</div><div class="s">the optimal policy is to ignore the button</div></div>
+        </div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:22px;">
+        <div class="panel why"><div class="label">Why players care</div>
+          <p>The optional "challenge" button can kill a run that already cleared its base target. Players who take the bait get punished for engaging.</p>
+        </div>
+        <div class="panel fix"><div class="label">Fix</div>
+          <p>Reprice until selective doubling beats never doubling on median time and restarts — e.g. a meaningful bonus (≈100% of base) or 1.5× target. Add a campaign acceptance test.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · FINDING 3 -->
+  <section class="slide" data-id="f3">
+    <div class="rankbadge"><div class="num">3</div><div class="consensus">K3.1 · ASTRA · AGY <span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+    <div class="kicker">Finding 03 · Shop UX</div>
+    <h2>Players can't see what a purchase does to tomorrow</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Evidence</div>
+        <div class="panel why" style="border-left:0;padding:22px 26px;">
+          <p><b style="color:var(--ink)">NextTarget</b> appears only inside the Double Down dialog — never in the shop, exactly where purchases change it. There is also no "shortfall" number, so players can't see how far off tomorrow's goal they are.</p>
+        </div>
+        <span class="chip" style="margin-top:18px;">SkillShop.cs:179–208</span><span class="chip">CabinetShop.cs:242–260</span>
+      </div>
+      <div class="col">
+        <div class="label">Compounding problem</div>
+        <div class="panel why" style="border-left:0;padding:22px 26px;">
+          <p>Death saves your best build as a blueprint — then makes you <b style="color:var(--ink)">re-buy hundreds of ranks one click at a time</b>, even though the game already knows exactly what you had.</p>
+        </div>
+        <span class="chip" style="margin-top:18px;">RunBlueprint.cs:9–23</span><span class="chip">SkillShop.cs:351–355</span><span class="chip">Journey.md:340</span>
+      </div>
+      <div class="col" style="display:flex;">
+        <div class="panel fix" style="display:flex;flex-direction:column;justify-content:center;"><div class="label">Fix</div>
+          <p>Add an always-visible <b>Tomorrow</b> panel — current vs after-purchase target, shots, cash-per-shot — plus a <b>Rebuild Best Cabinet</b> bulk action that replays your blueprint until funds run out.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · FINDING 4 -->
+  <section class="slide" data-id="f4">
+    <div class="rankbadge"><div class="num">4</div><div class="consensus">AGY <span class="dot"></span><span class="dot off"></span><span class="dot off"></span></div></div>
+    <div class="kicker">Finding 04 · Endgame pacing</div>
+    <h2>The last hour of a run is pure grind with no payoff</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Where the $5.44B tree goes</div>
+        <div class="bigstat"><div class="n">$82.3M</div><div class="d">37 cabinet unlocks — 1.5% of total spend</div></div>
+        <div class="bigstat"><div class="n bad">$5.36B</div><div class="d">redundant multi-rank stat sinks — 98.5%</div></div>
+        <div class="bigstat"><div class="n bad">57–76 min</div><div class="d">of no-new-content grind after the last unlock</div></div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:22px;">
+        <div class="panel why"><div class="label">Why players care</div>
+          <p>All 37 unlocks finish by ~70% of a run, the income forecast caps at rank 233 of 263, and finishing shows only "All installed" — no victory screen. The 4-hour roguelite arc has no ending.</p>
+          <div style="margin-top:14px;"><span class="chip">CabinetSession.cs:214</span><span class="chip">SkillShop.cs:497–498</span><span class="chip">README still says 261 tiles</span></div>
+        </div>
+        <div class="panel fix"><div class="label">Fix</div>
+          <p>Cut or condense the redundant tail, uncap the rank-233 scaling, and add a real Mastery climax screen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · FINDING 5 -->
+  <section class="slide" data-id="f5">
+    <div class="rankbadge"><div class="num">5</div><div class="consensus">K3.1 · ASTRA · AGY <span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+    <div class="kicker">Finding 05 · Save integrity</div>
+    <h2>Saving the game doesn't save the randomness</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Evidence</div>
+        <p style="font-size:22px;line-height:1.55;color:#cfc9b8;">The main <span class="chip" style="margin:0 4px;">random</span> <span class="chip" style="margin:0 4px;">feeder</span> <span class="chip" style="margin:0 4px;">capsules</span> streams are re-created from the launch seed on every load. The checkpoint stores none of their state — only the prepared die and the committed roulette result survive.</p>
+        <div style="margin-top:22px;"><span class="chip">CabinetSession.cs:130–138</span><span class="chip">SessionCheckpoint.cs:85–96</span><span class="chip">CasinoGame.cs:50,125</span></div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:22px;">
+        <div class="panel why"><div class="label">Why players care</div>
+          <p>Reload mid-run re-rolls your future shots, reel results, booster packs and Gacha families. It's a save-scum exploit that also makes bug reports unreproducible.</p>
+        </div>
+        <div class="panel fix"><div class="label">Fix</div>
+          <p>Serializable per-subsystem PRNG streams (the Lottery xorshift pattern already shows how) plus a save-mid-run / reload-equivalence test comparing the next ~100 outcomes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 · FINDING 6 -->
+  <section class="slide" data-id="f6">
+    <div class="rankbadge"><div class="num">6</div><div class="consensus">ASTRA <span class="dot off"></span><span class="dot"></span><span class="dot off"></span></div></div>
+    <div class="kicker">Finding 06 · Rewards</div>
+    <h2>Earned rewards get silently thrown away</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Two concrete leaks</div>
+        <div class="panel" style="margin-bottom:20px;">
+          <p>A <b style="color:var(--ink)">$4.35M Reel Luck spin is skipped entirely</b> when the reel queue already holds 2 spins — the prize vanishes with no message.</p>
+          <div style="margin-top:12px;"><span class="chip">SkillTree.asset:1308–1323</span><span class="chip">Lottery.cs:155–165</span><span class="chip">ReelMachine.cs:22,81–93</span></div>
+        </div>
+        <div class="panel">
+          <p>Reel energy <b style="color:var(--ink)">clamps at 99</b> — anything earned past the cap is silently discarded.</p>
+        </div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:22px;">
+        <div class="panel why"><div class="label">Why players care</div>
+          <p>In a game about stacking earnings, watching a jackpot evaporate with zero feedback is the single most trust-destroying event a slot game can ship.</p>
+        </div>
+        <div class="panel fix"><div class="label">Fix</div>
+          <p>Queue overflow into the next day or auto-bank it, show a "banked" toast, and carry excess energy forward (or warn at the cap).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 · FINDING 7 -->
+  <section class="slide" data-id="f7">
+    <div class="rankbadge"><div class="num">7</div><div class="consensus">ASTRA · AGY <span class="dot off"></span><span class="dot"></span><span class="dot"></span></div></div>
+    <div class="kicker">Finding 07 · Performance</div>
+    <h2>Accelerated physics has no frame-time budget</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Evidence</div>
+        <div class="bigstat"><div class="n bad">~54 sims</div><div class="d">physics steps required inside one 100ms frame at 3× settling</div></div>
+        <p style="font-size:20px;color:var(--muted);line-height:1.5;">60 ticks/s × 3 substeps, settling accelerates up to 3×, and the update loop consumes all accumulated time with no per-frame cap. Piece-count limits help but don't guarantee responsive frames. <i>Inferred risk — not a measured slowdown.</i></p>
+        <div style="margin-top:18px;"><span class="chip">CabinetWorld.cs:11–13,131–138</span><span class="chip">CasinoGame.cs:26–34,404–425</span></div>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:22px;">
+        <div class="panel why"><div class="label">Why players care</div>
+          <p>The worst case is exactly the best moment: a crowded late-game bed, an active prize shower, packs and jumbo dice. That's when a stall hurts most.</p>
+        </div>
+        <div class="panel fix"><div class="label">Fix</div>
+          <p>Cap simulation work per rendered frame, adapt settling speed to frame time, and add a worst-case 95th-percentile frame benchmark (full bed + shower + jumbo dice).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · FINDING 8 -->
+  <section class="slide" data-id="f8">
+    <div class="rankbadge"><div class="num">8</div><div class="consensus">K3.1 <span class="dot"></span><span class="dot off"></span><span class="dot off"></span></div></div>
+    <div class="kicker">Finding 08 · Feature debt</div>
+    <h2>Curator's Cut shipped half-migrated</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Evidence</div>
+        <div class="vs">
+          <div class="side"><h4>Asset actually has</h4><div class="v">105 skills · 263 ranks</div><div class="s">including Curator's Cut (SkillTree.asset:1826–1845)</div></div>
+          <div class="side"><h4>Docs &amp; tests still say</h4><div class="v bad">104 · 261 · 34 TCG ranks</div><div class="s">SkillProgressTests expects 34 — actual is 36 (stale, red by inspection)</div></div>
+        </div>
+        <p style="font-size:20px;color:var(--muted);line-height:1.5;margin-top:16px;">The HUD also advertises one global "up to" set payout — the Dragon max — hiding what Cat and Llama sets actually pay (this is the $4.2K set-bonus question from playtesting).</p>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:22px;">
+        <div class="panel why"><div class="label">Why players care</div>
+          <p>The stated mastery goal is wrong, a test is stale, and the newest paid upgrade's value is easy to misunderstand before buying.</p>
+        </div>
+        <div class="panel fix"><div class="label">Fix</div>
+          <p>Finish the migration: update docs, branch/total-count assertions, then display <b>actual per-family set payouts</b> (Cat / Llama / Dragon) instead of one global number.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · VERDICT -->
+  <section class="slide" data-id="verdict">
+    <div class="kicker">Roadmap</div>
+    <h2>Fix the economy first —<br>everything else compounds it</h2>
+    <div class="row" style="margin-top:42px;">
+      <div class="col road">
+        <div class="roaditem"><div class="stepno">NOW</div><h4>Retune target forecasting</h4><p>Replace rank-count scaling with realized per-shot earnings; re-validate all shot styles at 263 ranks.</p><div class="who">finding 01</div></div>
+        <div class="roaditem"><div class="stepno">NOW</div><h4>Reprice Double Down</h4><p>Until doubling beats not doubling. Same economy pass, same acceptance test.</p><div class="who">finding 02</div></div>
+        <div class="roaditem"><div class="stepno">NEXT</div><h4>Shop Tomorrow panel + rebuild</h4><p>Visible target deltas and one-click best-build recovery.</p><div class="who">finding 03</div></div>
+        <div class="roaditem"><div class="stepno">THEN</div><h4>Endgame rework + Mastery climax</h4><p>Cut the $4B stat-sink tail, uncap rank-233 scaling, ship a victory screen.</p><div class="who">finding 04</div></div>
+        <div class="roaditem"><div class="stepno">SOON</div><h4>Deterministic saves + reward banking</h4><p>Serial PRNG streams, reload-equivalence test, stop discarding jackpots.</p><div class="who">findings 05–06</div></div>
+      </div>
+    </div>
+    <div class="footnote">Performance budget (07) and Curator's Cut migration (08) fold into the relevant passes above. Static review only — no code changes made.</div>
+  </section>
+
+  <div id="hud">
+    <div class="pagenum"><b id="cur">01</b> / <span id="tot">11</span></div>
+    <div class="keys"><span>←</span><span>→</span> navigate &nbsp;·&nbsp; <span>F</span> fullscreen</div>
+  </div>
+  <div id="progress"></div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var KEY = 'dd-review-slide';
+  var idx = 0;
+  try{ idx = Math.min(slides.length-1, Math.max(0, parseInt(localStorage.getItem(KEY)||'0',10)||0)); }catch(e){}
+
+  var stage = document.getElementById('stage');
+  var cur = document.getElementById('cur');
+  var tot = document.getElementById('tot');
+  var prog = document.getElementById('progress');
+  tot.textContent = String(slides.length).padStart(2,'0');
+
+  function fit(){
+    var s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  function show(i){
+    idx = (i+slides.length)%slides.length;
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===idx); });
+    cur.textContent = String(idx+1).padStart(2,'0');
+    prog.style.width = ((idx+1)/slides.length*100) + '%';
+    try{ localStorage.setItem(KEY, String(idx)); }catch(e){}
+  }
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); show(idx+1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); show(idx-1); }
+    else if(e.key==='Home'){ show(0); }
+    else if(e.key==='End'){ show(slides.length-1); }
+    else if(e.key==='f'||e.key==='F'){
+      if(document.fullscreenElement){ document.exitFullscreen(); } else { document.documentElement.requestFullscreen(); }
+    }
+  });
+  document.addEventListener('click', function(){ show(idx+1); });
+  window.addEventListener('resize', fit);
+  fit(); show(idx);
+})();
+</script>
+</body>
+</html>
