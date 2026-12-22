@@ -1,0 +1,149 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dice &amp; Destiny — Design Review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c18;overflow:hidden;font:32px/1.3 Arial,sans-serif}
+main,section{width:1920px;height:1080px;position:absolute}main{top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--zoom,1))}
+section{--ink:#102f27;--accent:#ac3824;--line:#102f2744;display:none;padding:48px 94px;color:var(--ink);background:#f6f1e5}
+.dark{--ink:#f6f1e5;--accent:#efba63;--line:#f6f1e555;background:#0e332a}
+.active{display:block}
+header,footer,.vote,.row,.by{display:flex;align-items:center}
+header,footer,.label,.vote,.by,small,button{font:bold 22px/1.2 Consolas,monospace;text-transform:uppercase;letter-spacing:2px}
+header,footer{justify-content:space-between}
+header{border-bottom:2px solid;padding-bottom:22px}
+header b:before{content:"♦";color:var(--accent);font:32px/20px Georgia;margin-right:14px}
+footer{position:absolute;bottom:32px;left:94px;right:94px;gap:32px}
+.track{background:var(--line);height:5px;flex:1}.track div{height:100%;background:var(--accent)}
+button{background:none;color:inherit;border:1px solid var(--line);font-size:30px;width:62px;height:46px;cursor:pointer}button:hover{color:var(--accent);border-color:currentColor}
+h1,h2,p{margin:0}h1,h2,.number,.big,.name{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.047em;line-height:1.02}
+em,.label,.number,.big,.vote strong,.row b{color:var(--accent)}
+h1{font-size:155px;margin:76px 0 38px}h1 em{display:block;font-size:136px}
+.intro{font-size:36px;max-width:1040px}
+.dice{position:absolute;right:145px;top:175px;transform:rotate(13deg)}
+.die{width:260px;height:260px;background:#efba63;color:#0e332a;border-radius:42px;display:grid;grid-template-columns:repeat(3,1fr);padding:24px;place-items:center;box-shadow:0 0 0 12px #0e332a}
+.die+ .die{background:#f6f1e5;transform:translate(-184px,-49px) rotate(-29deg)}
+.die i{width:48px;height:48px;border-radius:100%;background:currentColor}
+.credits{display:grid;grid-template-columns:1fr 1.12fr 1fr;border-top:1px solid var(--line);padding-top:30px;position:absolute;left:94px;right:94px;top:736px;font-size:25px}
+.name{font-size:43px;display:block;margin-bottom:14px;color:var(--accent)}
+.note{position:absolute;bottom:121px;left:94px;right:94px;font:23px/1.35 Consolas,monospace}
+.top{display:grid;grid-template-columns:230px 1fr 260px;align-items:center;height:285px;border-bottom:1px solid var(--line)}
+.number{font-size:174px;font-variant-numeric:lining-nums}
+h2{font-size:82px}.vote{justify-self:end;flex-direction:column;gap:8px;font-size:19px}
+.vote strong{font: bold 58px/1 Arial;letter-spacing:-3px}
+.pips{display:flex;gap:10px}.pips i{width:22px;height:22px;border:2px solid var(--accent);border-radius:50%}.on{background:var(--accent)}
+.body{display:grid;grid-template-columns:40% 60%;margin-top:44px;height:450px}
+.metric{border-right:1px solid var(--line);padding-right:48px}
+.big{font-size:126px;margin:18px 0 14px;white-space:nowrap}
+.caption{font-size:35px;font-weight:bold;line-height:1.15;letter-spacing:-1px}
+.detail{margin-top:26px;font-size:30px}
+.story{display:flex;flex-direction:column;justify-content:space-between;padding-left:60px;font-size:31px}
+.label{display:block;margin-bottom:9px}.story p{letter-spacing:-.45px}
+.source{position:absolute;top:919px;left:94px;right:94px;border-top:1px solid var(--line);padding-top:16px;font:22px/1.35 Consolas,monospace}
+.head{margin:56px 0 48px;font-size:91px}
+.row{gap:32px;border-top:1px solid var(--line);padding:23px 0;font-size:29px}
+.row b{font: bold 25px Consolas,monospace;min-width:140px;text-transform:uppercase}
+.row strong{font:40px Georgia;width:520px;letter-spacing:-1px;flex-shrink:0}
+.method .row{padding:34px 0;font-size:33px}.method .row strong{width:430px;font-size:49px}
+.method .row b{font:66px Georgia}
+@page{size:1920px 1080px;margin:0}
+@media print{body{overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}main,section{position:relative;top:auto;left:auto;transform:none;display:block}main{height:auto}section{break-after:page}button{display:none}}
+</style></head><body><main>
+<section class="dark" data-title="Review dossier">
+<h1>Dice &amp; Destiny <em>— Design Review</em></h1>
+<p class="intro">Full-game design review. Three independent AI reviewers read the entire codebase.</p>
+<div class="dice" aria-hidden="true"><div class="die"><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i></div><div class="die"><i></i><span></span><span></span><span></span><i></i><span></span><span></span><span></span><i></i></div></div>
+<div class="credits"><div><span class="name">Kimi K3.1 Pro</span>Economy · Save integrity · Feature debt</div><div><span class="name">GPT-6.3 Astra</span>Systems design · Determinism · Performance</div><div><span class="name">Gemini 4 Neon</span>Progression pacing · UX · Architecture</div></div>
+<div class="note">Static review only. Unity EditMode/PlayMode tests were not run on this machine. Benchmarks come from Tools/Verification campaigns.</div>
+</section>
+<section class="method" data-title="Method">
+<h2 class="head">Three reviewers, one question<br><em>What hurts players most?</em></h2>
+<div class="row"><b>01</b><strong>Rank independently</strong>Each reviewer ranked their top five findings and supplied file:line evidence, player impact and one concrete fix for each.</div>
+<div class="row"><b>02</b><strong>Check agreement</strong>Two independent reviewers reaching the same finding signals high confidence. Unanimous findings lead the list.</div>
+<div class="row"><b>03</b><strong>Read the numbers</strong>The latest campaigns cover 256 ranks. The tree now has 263, so treat pacing figures as directional.</div>
+<div class="note">Benchmark source · Tools/Verification campaigns &nbsp; / &nbsp; Current tree · SkillTree.asset:1826–1845</div>
+</section>
+<template id="end">
+<section class="dark" data-title="Roadmap">
+<h2 class="head">Fix the economy first —<br><em>everything else compounds it.</em></h2>
+<div class="row"><b>Now · 01</b><strong>Retune target forecasting</strong>Use realized earnings per shot. Recheck every shot style at 263 ranks.</div>
+<div class="row"><b>Now · 02</b><strong>Reprice Double Down</strong>Make selective doubling beat skipping on median time and restarts.</div>
+<div class="row"><b>Next · 03</b><strong>Show tomorrow in the shop</strong>Preview the next target and let players rebuild their best cabinet.</div>
+<div class="row"><b>Then · 04</b><strong>Give Mastery a finale</strong>Cut the $4B stat-sink tail, lift the rank-233 cap and add a victory screen.</div>
+<div class="row"><b>Soon · 05–06</b><strong>Protect progress</strong>Save random streams and bank rewards that exceed capacity.</div>
+<div class="note">Fold the physics budget (07) and Curator’s Cut migration (08) into these passes. Static review only. No game code changed.</div>
+</section></template>
+<script>
+const findings=[
+["Economy",3,"Day targets scale with rank count, not income.","Daily target growth","42%","Hard-coded through Day 60","From Day 5 onward, just 15 convenience ranks can push the target from <b>~$175K to $470K.</b>",
+"After the first loss, total RunRanks drive the forecast. A convenience upgrade raises tomorrow’s goal as much as an income upgrade.",
+"One weak shot style or a few “wrong” tiles can start a death spiral as goals outrun earnings.",
+"Forecast from the installed build’s realized earnings per shot. Weight ranks by contribution and retest every shot style at 263 ranks.",
+"CabinetRules.cs:81–137 · CabinetSession.cs:394 · SkillProgress.cs:50"],
+["Economy",2,"Double Down is a mathematically losing bet.","Selective doubling","86%","Clear rate, yet runs take longer","<b>Selective</b> &nbsp; 251 min · 7 restarts<br><b>Never</b> &nbsp; &nbsp; &nbsp; 239.5 min · 5.5 restarts",
+"Players must hit 2× the target or face a roulette wipe. Success adds just 20% of the base target to the wallet only.",
+"The challenge can kill a run that already cleared its base goal. The best strategy is to ignore the button.",
+"Try a bonus near 100% of base or a 1.5× target. Add a campaign test requiring selective doubling to beat skipping on median time and restarts.",
+"CabinetRules.cs:20–25 · CabinetSession.cs:350–366 · Tools/Verification campaigns"],
+["Shop UX",3,"The shop hides what a purchase does to tomorrow.","Visible in the shop","Zero","Previews of tomorrow’s target","NextTarget appears only in the Double Down dialog. The shop also omits the shortfall.",
+"Purchases change the next goal at the very moment players have no way to see it.",
+"Death saves the best build as a blueprint, yet players must buy back hundreds of ranks one click at a time.",
+"Keep a “Tomorrow” panel visible with current and post-purchase targets, shots and cash per shot. Add a “Rebuild Best Cabinet” bulk action.",
+"SkillShop.cs:179–208,351–355 · CabinetShop.cs:242–260 · RunBlueprint.cs:9–23 · Journey.md:340"],
+["Progression",1,"The last hour of a run is pure grind with no payoff.","Minutes after the last unlock","57–76","All 37 unlocks finish by ~70% of a run.","Of the <b>$5.44B</b> tree, unlocks cost $82.3M (1.5%). Redundant multi-rank stats take $5.36B (98.5%).",
+"The income forecast caps at rank 233 of 263. The README still lists 261 tiles.",
+"Players spend the final stretch grinding with no new content. The only payoff is “All installed.” There’s no victory screen.",
+"Condense the redundant ranks, lift the rank-233 scaling cap and give Mastery a victory screen.",
+"CabinetSession.cs:214 · SkillShop.cs:497–498 · README.md:5 · Tools/Verification campaigns","AGY"],
+["Save integrity",3,"Saving the game doesn’t save the randomness.","Random streams saved","0 / 3","Random · Feeder · Capsules","Only the prepared die and committed roulette result survive.",
+"Every load recreates all three streams from the launch seed. The checkpoint stores none of their state.",
+"Reloading rerolls future shots, reels, booster packs and Gacha families. Players can exploit saves and developers can’t reproduce bugs reliably.",
+"Serialize each subsystem’s PRNG using Lottery’s xorshift pattern. Save mid-run and compare the next ~100 outcomes with and without a reload.",
+"CabinetSession.cs:130–138 · SessionCheckpoint.cs:85–96 · CasinoGame.cs:50,125"],
+["Reward integrity",1,"Earned rewards get silently thrown away.","Reel Luck","$4.35M","A spin can vanish without a message.","Two spins fill the queue. When both slots are taken, the next Reel Luck spin is skipped entirely.",
+"Reel energy also stops at 99. Anything earned above that cap disappears silently.",
+"Players build around stacking rewards. Watching a jackpot disappear without explanation breaks trust in the payout.",
+"Carry overflow into the next day or bank it automatically. Show a “banked” toast and carry excess energy forward or warn at the cap.",
+"SkillTree.asset:1308–1323 · Lottery.cs:155–165 · ReelMachine.cs:22,81–93","Astra"],
+["Performance",2,"Accelerated physics has no frame-time budget.","Potential simulations","~54","In one 100 ms frame","60 ticks/s × 3 substeps × up to 3× settling speed.<br><br><b>Inferred risk. No measured slowdown.</b>",
+"The update loop consumes all accumulated time. There’s no ceiling on simulation work in a rendered frame.",
+"A crowded late-game bed, prize shower and jumbo dice could stall the game right at the payoff.",
+"Cap simulations per frame and adapt settling to frame time. Benchmark 95th-percentile frame time with a full bed, prize shower and jumbo dice.",
+"CabinetWorld.cs:11–13,131–138 · CasinoGame.cs:26–34,404–425"],
+["Feature migration",1,"Curator’s Cut shipped half-migrated.","Run ranks in the asset","263","105 skills including Curator’s Cut","Docs still list <b>104 skills / 261 ranks.</b> The TCG test expects 34 ranks. The asset has 36.",
+"SkillProgressTests would fail by inspection. The branch and total counts have drifted since the update.",
+"The HUD advertises Dragon’s maximum as a global “up to” payout, hiding what Cat and Llama sets actually pay.",
+"Update the docs and branch and total-count assertions. Show the actual set payout for each family — Cat, Llama and Dragon.",
+"SkillTree.asset:1826–1845 · SkillTree.md:3 · README.md:5 · SkillProgressTests.cs:228–240 · CabinetGashapon.cs:140–154 · Gashapon.cs:165–166","K3.1"]
+];
+const main=document.querySelector('main'),pad=n=>String(n).padStart(2,'0');
+findings.forEach(([topic,count,title,label,value,caption,detail,reason,impact,fix,refs,who],i)=>{
+const slide=document.createElement('section');
+slide.dataset.title='Finding / '+topic;
+slide.innerHTML=`<div class="top"><div class="number">${pad(i+1)}</div><h2>${title}</h2><div class="vote"><div class="pips">${[1,2,3].map(n=>'<i class="'+(n<=count?'on':'')+'"></i>').join('')}</div><strong>${count} / 3</strong>${who||'Reviewers'}</div></div>
+<div class="body"><div class="metric"><span class="label">${label}</span><div class="big">${value}</div><div class="caption">${caption}</div><div class="detail">${detail}</div></div>
+<div class="story">${[['What happens',reason],['Why players care',impact],['Fix',fix]].map(([l,t])=>`<p><span class="label">${l}</span>${t}</p>`).join('')}</div></div><div class="source">${refs}</div>`;
+main.append(slide);
+});
+main.append(document.querySelector('#end').content);
+const slides=[...main.querySelectorAll('section')],key='astra.dd.9ed5fca';
+let current=0;
+slides.forEach((s,i)=>{
+s.insertAdjacentHTML('afterbegin',`<header><b>Dice &amp; Destiny &nbsp; / &nbsp; ${s.dataset.title}</b><span>Nutshell-Studio/ult-slot &nbsp; · &nbsp; main @ 9ed5fca</span></header>`);
+s.insertAdjacentHTML('beforeend',`<footer>Design review<div class="track"><div style="width:${100*(i+1)/slides.length}%"></div></div>${pad(i+1)} / ${slides.length}<div><button aria-label="Previous slide">←</button><button aria-label="Next slide">→</button></div></footer>`);
+s.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>show(i+(j?1:-1)));
+});
+function show(n){
+slides[current].classList.remove('active');
+current=Math.max(0,Math.min(slides.length-1,n));
+slides[current].classList.add('active');
+try{localStorage.setItem(key,current)}catch{}
+}
+let saved=0;
+try{saved=parseInt(localStorage.getItem(key),10)||0}catch{}
+show(saved);
+function fit(){main.style.setProperty('--zoom',Math.min(innerWidth/1920,innerHeight/1080))}
+fit();addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+const next={ArrowRight:current+1,ArrowDown:current+1,ArrowLeft:current-1,ArrowUp:current-1,Home:0,End:slides.length-1}[e.key];
+if(typeof next==='number'){e.preventDefault();show(next)}
+});
+</script></main></body></html>
