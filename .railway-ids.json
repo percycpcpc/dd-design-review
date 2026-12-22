@@ -1,0 +1,8 @@
+{
+  "projectId": "59355170-48c2-4341-ab43-b0c5786b22b7",
+  "environmentId": "5a27069a-795f-463e-aeb9-3889eb12cf6d",
+  "serviceId": "487f0d59-a847-4b97-b327-5992bce6b446",
+  "domain": "dd-design-review-production.up.railway.app",
+  "repo": "percycpcpc/dd-design-review",
+  "note": "githubRepoDeploy service \u2014 verify deployments advanced after push; else manual pinned-SHA serviceInstanceDeploy"
+}
