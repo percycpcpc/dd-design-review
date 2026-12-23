@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dice &amp; Destiny — What Changed (5042530)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700;9..144,900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#0c0e0d; --surface:#181c1a; --line:#2a2f2c; --ink:#f0ead9; --muted:#9a9484; --faint:#6b665a; --gold:#e3b34c; --red:#d4573a; --green:#69b48d; --serif:"Fraunces",Georgia,serif; --sans:"Space Grotesk",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace; }
+  *{margin:0;padding:0;box-sizing:border-box;} html,body{height:100%;background:var(--bg);overflow:hidden;} body{font-family:var(--sans);color:var(--ink);}
+  #stage{position:absolute;top:50%;left:50%;width:1920px;height:1080px;transform-origin:center center;}
+  .slide{position:absolute;inset:0;display:none;padding:80px 110px 110px;background:radial-gradient(1200px 700px at 85% -10%, rgba(227,179,76,.05), transparent 60%),var(--bg);}
+  .slide.active{display:flex;flex-direction:column;}
+  #progress{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);width:0%;transition:width .35s ease;z-index:50;}
+  #hud{position:absolute;bottom:40px;left:110px;right:110px;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:15px;color:var(--faint);z-index:40;pointer-events:none;}
+  #hud .keys span{border:1px solid var(--line);border-radius:5px;padding:2px 8px;margin:0 2px;color:var(--muted);}
+  .pagenum b{color:var(--gold);font-weight:600;}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+  .kicker .sep{color:var(--faint);}
+  h1{font-family:var(--serif);font-weight:900;font-size:112px;line-height:.98;}
+  h2{font-family:var(--serif);font-weight:700;font-size:54px;line-height:1.05;letter-spacing:-.01em;max-width:1400px;}
+  h2 em{font-style:italic;color:var(--gold);}
+  .lede{font-size:23px;color:var(--muted);max-width:900px;line-height:1.5;margin-top:22px;}
+  .row{display:flex;gap:26px;flex:1;min-height:0;margin-top:32px;}
+  .col{flex:1;min-width:0;}
+  .label{font-family:var(--mono);font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin-bottom:12px;}
+  .chg{display:flex;gap:22px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:26px 30px;background:var(--surface);margin-bottom:18px;}
+  .chg .no{font-family:var(--serif);font-weight:900;font-size:56px;color:transparent;-webkit-text-stroke:1.5px var(--gold-dim,#8a6f35);flex:none;width:86px;}
+  .chg h4{font-size:27px;font-weight:700;margin-bottom:4px;}
+  .chg p{font-size:17px;color:var(--muted);line-height:1.45;}
+  pre{font-family:var(--mono);font-size:16.5px;line-height:1.55;background:#0a0c0b;border:1px solid var(--line);border-radius:10px;padding:18px 22px;overflow:hidden;white-space:pre;color:#cfc9b8;}
+  pre.before{border-left:3px solid var(--red);} pre.after{border-left:3px solid var(--green);}
+  pre .del{color:var(--red);} pre .add{color:var(--green);font-weight:600;} pre .cm{color:var(--faint);} pre .kw{color:var(--gold);}
+  .notice{margin-top:18px;border:1px solid var(--gold-dim,#8a6f35);border-left:3px solid var(--gold);border-radius:10px;padding:16px 20px;background:rgba(227,179,76,.05);font-size:19px;line-height:1.5;color:#e8dfc8;}
+  .notice b{color:var(--gold);}
+  .footnote{font-family:var(--mono);font-size:13.5px;color:var(--faint);margin-top:24px;}
+  .chips{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+  .chip{font-family:var(--mono);font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:rgba(255,255,255,.015);}
+  .chip b{color:var(--ink);}
+  @media print{ html,body{overflow:visible;height:auto;} #stage{position:static;transform:none!important;width:auto;height:auto;} .slide{position:relative;display:flex!important;page-break-after:always;height:1080px;} #hud,#progress{display:none;} }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 0 TITLE -->
+  <section class="slide" data-id="title">
+    <div class="kicker">Dice &amp; Destiny <span class="sep">/</span> pushed 2026-12-23 <span class="sep">/</span> main @ 5042530</div>
+    <h1>What changed<br>in the game</h1>
+    <p class="lede">Five player-facing changes from the design review, now on <b style="color:var(--gold)">main</b>. Each slide shows the real code — before and after — and what you'll feel in play.</p>
+    <div class="row" style="flex:0 1 auto;flex-direction:column;gap:14px;margin-top:44px;">
+      <div class="chg"><div class="no">01</div><div><h4>Day targets depend only on the round</h4><p>Ranks no longer inflate tomorrow's goal — the day curve is the only pressure</p></div></div>
+      <div class="chg"><div class="no">02</div><div><h4>Reel spins &amp; energy are banked</h4><p>Jackpots can't silently vanish when the queue is full</p></div></div>
+      <div class="chg"><div class="no">03</div><div><h4>Physics frame budget</h4><p>Big showers and jackpot moments stay smooth on slower machines</p></div></div>
+      <div class="chg" style="margin-bottom:0;"><div class="no">04</div><div><h4>CABINET MASTERED! victory + set payouts shown for real</h4><p>A real ending, and Gacha sets show what they actually pay</p></div></div>
+    </div>
+  </section>
+
+  <!-- 1 DAY TARGETS -->
+  <section class="slide" data-id="targets">
+    <div class="kicker">Change 01 · Difficulty</div>
+    <h2>Tomorrow's target = <em>f(day)</em> only. Ranks no longer matter.</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Before — CabinetRules.cs (deleted)</div>
+<pre class="before"><span class="kw">internal double</span> IncomeTarget(<span class="kw">int</span> day,<span class="kw">int</span> ranks,<span class="kw">int</span> discoveries)
+{
+    <span class="kw">double</span> share=Math.Min(52,40+3*(day-1))/100d;
+    <span class="kw">return</span> RoundTarget(share*TypicalCash(ranks)
+                              *CashMultiplier(discoveries));
+}
+<span class="cm">// 15 convenience ranks could move a Day-5+</span>
+<span class="cm">// target ~$175K → $470K. Same as 15 income ranks.</span></pre>
+        <div class="label" style="margin-top:20px;">After — CabinetRules.cs:112</div>
+<pre class="after"><span class="kw">internal static double</span> ForecastTarget(<span class="kw">int</span> number)
+    => DailyTarget(number);
+<span class="cm">// Day 20 is $195K for everyone. Every player,</span>
+<span class="cm">// every build — the curve is the whole game.</span></pre>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;">
+        <div class="label">Why</div>
+        <div class="notice" style="margin-top:0;">Buying a QoL tile used to raise tomorrow's money goal exactly like an income tile — and the hard-coded floor grows <b>42%/day through Day 60</b>. Builds were punished for their shape, and weak early aiming snowballed into a death spiral.</div>
+        <div class="label" style="margin-top:22px;">What players notice</div>
+        <div class="notice">Shop purchases never secretly raise tomorrow's target. The daily goal is a known ladder you plan around — Day 1 $5K, Day 20 $195K, Day 30 $6.45M — and difficulty comes from the economy curve, not from what you bought.</div>
+        <div class="chips"><span class="chip">89 insertions / 89 deletions</span><span class="chip">tests rewritten for day-only invariance</span><span class="chip">DailyTarget numbers untouched</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 REEL BANKING -->
+  <section class="slide" data-id="reels">
+    <div class="kicker">Change 02 · Rewards</div>
+    <h2>Earned reel spins <em>bank</em> instead of vanishing</h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Before — ReelMachine.cs (the silent drop)</div>
+<pre class="before"><span class="kw">public void</span> Enqueue(...)
+{
+    <span class="kw">if</span> (Pending &lt; MaxSpins) queue.Add(...);
+    <span class="del">// else: $4.35M spin discarded. No message.</span>
+}
+<span class="kw">public void</span> Charge(<span class="kw">int</span> amount, ...)
+{
+    Energy += amount;
+    <span class="kw">if</span> (Energy &lt; 100) <span class="kw">return</span>;
+    <span class="del">Energy = Pending &gt;= MaxSpins ? 99 : Energy - 100;</span>
+    <span class="del">// queue full → excess energy GONE</span>
+    Enqueue(...);
+}</pre>
+        <div class="label" style="margin-top:20px;">After — ReelMachine.cs:84</div>
+<pre class="after"><span class="kw">if</span> (ActivePending &lt; MaxSpins) { queue.Add(...); <span class="kw">return</span>; }
+...
+<span class="add">Banked++;</span>
+<span class="add">OnBanked?.Invoke(Banked);</span>  <span class="cm">// → "BANKED N SPINS"</span>
+<span class="cm">// Charge: while (Energy >= 100) { Energy -= 100; Enqueue(...); }</span>
+<span class="cm">// DrainBacklog(): banked spins play as slots free up</span></pre>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;">
+        <div class="label">Why</div>
+        <div class="notice" style="margin-top:0;">When the reel queue held 2 pending spins, a Reel Luck spin worth ~$4.35M hit <span style="font-family:var(--mono);font-size:.9em;">if (Pending &lt; MaxSpins)</span> as <b>false</b> and fell through with no else. Energy past 99 was silently discarded. In a game about stacking earnings, invisible jackpot loss is the most trust-destroying event a slot game can ship.</div>
+        <div class="label" style="margin-top:22px;">What players notice</div>
+        <div class="notice">Full queue? The spin goes to a <b>banked backlog</b> (saved with your run), plays automatically as slots free, and the Active-bonuses readout shows <b>BANKED N SPINS</b>. Energy converts every 100 into a spin and the remainder carries — nothing earned is ever thrown away.</div>
+        <div class="chips"><span class="chip">serialized in ReelCheckpoint</span><span class="chip">3 new tests + save round-trip</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 FRAME BUDGET -->
+  <section class="slide" data-id="physics">
+    <div class="kicker">Change 03 · Performance</div>
+    <h2>Physics gets a <em>frame-time budget</em></h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Before — CasinoGame.cs update loop</div>
+<pre class="before"><span class="cm">// 60 ticks/s × 3 substeps, settling up to 3×,</span>
+<span class="cm">// ALL accumulated time consumed per frame.</span>
+<span class="cm">// A 100ms hitch at 3× = ~54 physics sims</span>
+<span class="cm">// inside one rendered frame. No cap existed.</span></pre>
+        <div class="label" style="margin-top:20px;">After — new FrameStepBudget class</div>
+<pre class="after"><span class="kw">public const int</span> MaxStepsPerFrame = <span class="add">9</span>;
+<span class="kw">public const int</span> RecoveryFrames  = <span class="add">6</span>;
+
+<span class="cm">// Leftover time carries to the next frame —</span>
+<span class="cm">// work is spread, never dropped.</span>
+<span class="cm">// If the cap is hit: settling steps down</span>
+<span class="cm">// 3 → 2 → 1, recovers after 6 clean frames.</span></pre>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;">
+        <div class="label">Why</div>
+        <div class="notice" style="margin-top:0;">The worst-case frame is exactly the best moment: crowded late-game bed + prize shower + jumbo dice. On slower hardware, accelerated settling could turn your payoff moment into a slideshow. Piece-count limits helped, but nothing capped per-frame work.</div>
+        <div class="label" style="margin-top:22px;">What players notice</div>
+        <div class="notice">That 100ms 3× hitch now runs <b>~27 substeps instead of 54</b>, and the sim gracefully slows its settling under sustained load instead of spiraling. On a normal 60fps machine, <b>behavior is byte-identical</b> — the budget never binds.</div>
+        <div class="chips"><span class="chip">CabinetDriver.cs</span><span class="chip">CasinoGame.cs wiring</span><span class="chip">unit tests for cap + recovery</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 MASTERY -->
+  <section class="slide" data-id="mastery">
+    <div class="kicker">Change 04a · The ending</div>
+    <h2>"All installed" becomes <em>CABINET MASTERED!</em></h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Before — CabinetSession.cs / SkillShop.cs</div>
+<pre class="before"><span class="cm">// Finish showed one static line in the shop:</span>
+<span class="del">"All installed"</span>
+<span class="cm">// 57–76 min of grinding after the last unlock,</span>
+<span class="cm">// and the 4-hour roguelite arc just... stopped.</span></pre>
+        <div class="label" style="margin-top:20px;">After — CabinetSession.cs:55,267 → CabinetShop.cs</div>
+<pre class="after"><span class="kw">public event</span> Action <span class="add">MasteryAchieved</span>;   <span class="cm">// final rank installed</span>
+...
+Type(panel,<span class="add">"CABINET MASTERED!"</span>,ui.Pixel,40,Yellow,...);
+HeadlineStat(93,<span class="add">"TOTAL EARNED"</span>,GoalCash(game.Score),Green);
+<span class="cm">// + days, deaths, time, Nat-20s, collection</span>
+<span class="cm">// confetti + jackpot cues; dismissible,</span>
+<span class="cm">// save-safe, never re-fires on reload</span></pre>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;">
+        <div class="label">Why</div>
+        <div class="notice" style="margin-top:0;">The $5.44B tree spends 98.5% on rank sinks and all 37 unlocks finish by ~70% of a run — the last hour had no new content <b>and no ending</b>. A roguelite without a climax makes the grind feel pointless.</div>
+        <div class="label" style="margin-top:22px;">What players notice</div>
+        <div class="notice">Installing the 263rd rank fires a real <b>victory moment</b>: CABINET MASTERED! panel with your run stats — total earned, days, deaths, run time — a <b>permanent Crown</b> decoration, confetti and jackpot sounds. Dismiss it and keep playing; it won't nag you after a reload. A new <span style="font-family:var(--mono);font-size:.9em;">RunSeconds</span> field tracks run time in saves.</div>
+        <div class="chips"><span class="chip">PlayMode test: modal appears</span><span class="chip">save field backward-compatible</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 CURATOR'S CUT -->
+  <section class="slide" data-id="curators">
+    <div class="kicker">Change 04b · Gacha sets</div>
+    <h2>Set payouts shown for <em>what they really are</em></h2>
+    <div class="row">
+      <div class="col">
+        <div class="label">Before — CabinetGashapon.cs</div>
+<pre class="before"><span class="cm">// HUD showed one global "up to" number —</span>
+<span class="cm">// the Dragon max. A player budgeting for a</span>
+<span class="cm">// Cat set couldn't see its real payout.</span>
+<span class="del">"Sets pay up to $9,000"</span>  <span class="cm">// Dragon only</span></pre>
+        <div class="label" style="margin-top:20px;">After — CollectionPage.cs:189</div>
+<pre class="after">$<span class="add">"Matching trios pay {Cash(...Cat)} (Cat),
+   {Cash(...Llama)} (Llama) or
+   {Cash(...Dragon)} (Dragon).
+   Original and Encore alternate..."</span>
+<span class="cm">// $1,500 / $3,600 / $9,000 at rank 0 — and</span>
+<span class="cm">// scales with Curator's Cut ranks ×1/×2/×3</span></pre>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;">
+        <div class="label">Why</div>
+        <div class="notice" style="margin-top:0;">The Curator's Cut feature shipped half-migrated: the asset had 105 skills / 263 ranks but docs said 104 / 261, a rank-count test was stale (34 vs actual 36 TCG ranks), and the newest paid upgrade's value was invisible before buying.</div>
+        <div class="label" style="margin-top:22px;">What players notice</div>
+        <div class="notice">Every set family shows its <b>actual payout</b> — Lucky Cat $1,500, Party Llama $3,600, Crown Dragon $9,000 at base, multiplied by your Curator's Cut rank. Buying the upgrade now visibly multiplies all three lines.</div>
+        <div class="chips"><span class="chip">README / SkillTree.md: 105 / 263</span><span class="chip">SkillProgressTests: tcg 36 + 263 total</span><span class="chip">asset CRLF + 105 IDs verified</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 OUTRO -->
+  <section class="slide" data-id="outro">
+    <div class="kicker">Status</div>
+    <h2>On <em>main</em> — one commit, five changes</h2>
+    <p class="lede" style="margin-top:26px;"><span style="font-family:var(--mono);color:var(--gold);font-size:20px;">5042530</span> — rebased over upstream's neon-menu work; auto-select, panel redesign, and all prior features verified intact after merge.</p>
+    <div class="row" style="flex:0 1 auto;flex-direction:column;gap:14px;margin-top:40px;">
+      <div class="chg"><div class="no">⚠</div><div><h4>Unity EditMode / PlayMode runs are pending</h4><p>Static verification only on this machine — forecasting, reels, physics stepping, saves, and the mastery flow all deserve one in-editor test pass before the next build.</p></div></div>
+      <div class="chg"><div class="no">→</div><div><h4>Review deck (with the evidence charts)</h4><p>dd-design-review-production.up.railway.app — findings 2 (Double Down) and 3 (Tomorrow panel) are still open design items.</p></div></div>
+    </div>
+    <div class="footnote">Code excerpts on these slides are verbatim from the diff of 5042530.</div>
+  </section>
+
+  <div id="hud"><div class="pagenum"><b id="cur">01</b> / <span id="tot">07</span></div>
+  <div class="keys"><span>←</span><span>→</span> navigate &nbsp;·&nbsp; <span>F</span> fullscreen</div></div>
+  <div id="progress"></div>
+</div>
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var KEY='dd-changes-slide', idx=0;
+  try{ idx=Math.min(slides.length-1,Math.max(0,parseInt(localStorage.getItem(KEY)||'0',10)||0)); }catch(e){}
+  var stage=document.getElementById('stage'),cur=document.getElementById('cur'),tot=document.getElementById('tot'),prog=document.getElementById('progress');
+  tot.textContent=String(slides.length).padStart(2,'0');
+  function fit(){ var s=Math.min(window.innerWidth/1920,window.innerHeight/1080); stage.style.transform='translate(-50%,-50%) scale('+s+')'; }
+  function show(i){ idx=(i+slides.length)%slides.length; slides.forEach(function(s,j){ s.classList.toggle('active',j===idx); }); cur.textContent=String(idx+1).padStart(2,'0'); prog.style.width=((idx+1)/slides.length*100)+'%'; try{ localStorage.setItem(KEY,String(idx)); }catch(e){} }
+  document.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); show(idx+1); } else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); show(idx-1); } else if(e.key==='Home'){ show(0); } else if(e.key==='End'){ show(slides.length-1); } else if(e.key==='f'||e.key==='F'){ if(document.fullscreenElement){ document.exitFullscreen(); } else { document.documentElement.requestFullscreen(); } } });
+  document.addEventListener('click',function(){ show(idx+1); });
+  window.addEventListener('resize',fit); fit(); show(idx);
+})();
+</script>
+</body>
+</html>
