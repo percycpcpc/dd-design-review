@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dice &amp; Destiny — Balance Review (escape-endgame @ 815068d)</title>
+<style>
+  :root{
+    --bg:#0c0e0d;
+    --bg2:#121514;
+    --surface:#181c1a;
+    --surface2:#1e2320;
+    --line:#2a2f2c;
+    --line-hi:#3b423d;
+    --ink:#f0ead9;
+    --ink2:#cfc9b8;
+    --muted:#9a9484;
+    --faint:#6b665a;
+    --gold:#e3b34c;
+    --gold-dim:#8a6f35;
+    --red:#d4573a;
+    --green:#69b48d;
+    --cyan:#6fa8c9;
+    --lavender:#b98bd6;
+    --serif:Georgia,"Palatino Linotype","Book Antiqua",Palatino,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;background:var(--bg);color:var(--ink);}
+  body{
+    font-family:var(--sans);
+    background:
+      radial-gradient(1200px 640px at 82% -6%, rgba(227,179,76,.08), transparent 62%),
+      radial-gradient(900px 520px at 10% 18%, rgba(105,180,141,.04), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    font-size:15.5px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Sticky Top Nav */
+  nav.topbar{
+    position:sticky;top:0;z-index:40;
+    background:rgba(12,14,13,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1180px;margin:0 auto;padding:11px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  .brand{
+    font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);
+    display:flex;align-items:center;gap:8px;white-space:nowrap;
+  }
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;}
+  .navlinks{display:flex;gap:6px;flex-wrap:wrap;}
+  .navlinks a{
+    font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none;
+    padding:5px 10px;border-radius:6px;border:1px solid transparent;transition:all .15s;
+  }
+  .navlinks a:hover,.navlinks a.active{
+    color:var(--gold);border-color:var(--gold-dim);background:rgba(227,179,76,.07);
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:42px 24px 96px;}
+
+  /* Header */
+  header.hero{
+    padding:36px 40px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:linear-gradient(180deg, rgba(24,28,26,.96), rgba(18,21,20,.96));
+    box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(227,179,76,.14);
+    position:relative;overflow:hidden;
+  }
+  header.hero::after{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg, var(--gold-dim), var(--gold), var(--red), var(--gold-dim));
+  }
+  .kicker{
+    font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
+    margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  }
+  .kicker .sep{color:var(--faint);}
+  .badge-ro{
+    font-size:11px;letter-spacing:.14em;padding:2px 8px;border-radius:4px;
+    border:1px solid var(--line-hi);color:var(--muted);background:rgba(255,255,255,.03);
+  }
+  h1{
+    font-family:var(--serif);font-weight:700;font-size:clamp(34px,4.6vw,54px);
+    line-height:1.05;letter-spacing:-.015em;margin-bottom:14px;
+  }
+  h1 em{font-style:italic;color:var(--gold);}
+  .lede{font-size:17px;color:var(--ink2);max-width:860px;line-height:1.58;}
+  .lede strong{color:var(--ink);}
+
+  .kpi-row{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px;
+  }
+  .kpi{
+    background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:15px 18px;
+  }
+  .kpi .k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:6px;}
+  .kpi .v{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.05;color:var(--ink);}
+  .kpi .v.bad{color:var(--red);} .kpi .v.good{color:var(--green);} .kpi .v.gold{color:var(--gold);}
+  .kpi .s{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.35;}
+
+  /* Sections */
+  section.block{margin-top:46px;scroll-margin-top:68px;}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:12px;}
+  .sec-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+  h2{font-family:var(--serif);font-weight:700;font-size:30px;line-height:1.12;letter-spacing:-.01em;}
+  h2 em{font-style:italic;color:var(--gold);}
+  h3{font-family:var(--serif);font-weight:700;font-size:20px;color:var(--ink);margin:20px 0 10px;}
+
+  /* Phase Verdicts Strip */
+  .verdict-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .vcard{
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:8px;
+  }
+  .vcard.ok{border-top-color:var(--green);}
+  .vcard.easy{border-top-color:var(--gold);}
+  .vcard.hard{border-top-color:var(--red);}
+  .vcard.dead{border-top-color:#b33a22;background:linear-gradient(180deg, rgba(212,87,58,.08), var(--surface));}
+  .vcard-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .phase-tag{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink);}
+  .pill{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+    padding:3px 7px;border-radius:5px;white-space:nowrap;
+  }
+  .pill.ok{background:rgba(105,180,141,.15);color:var(--green);border:1px solid rgba(105,180,141,.35);}
+  .pill.easy{background:rgba(227,179,76,.14);color:var(--gold);border:1px solid rgba(227,179,76,.35);}
+  .pill.hard{background:rgba(212,87,58,.15);color:var(--red);border:1px solid rgba(212,87,58,.38);}
+  .pill.crit{background:rgba(212,87,58,.24);color:#ff8669;border:1px solid rgba(212,87,58,.6);}
+  .vcard p{font-size:13.5px;color:var(--ink2);line-height:1.45;}
+
+  /* Cards & Panels */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:20px 24px;
+  }
+  .panel.warn{border-left:3px solid var(--red);}
+  .panel.gold{border-left:3px solid var(--gold);}
+  .panel.good{border-left:3px solid var(--green);}
+  .panel.info{border-left:3px solid var(--cyan);}
+  .label{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);
+    margin-bottom:10px;
+  }
+  .panel.warn .label{color:var(--red);}
+  .panel.gold .label{color:var(--gold);}
+  .panel.good .label{color:var(--green);}
+  .panel.info .label{color:var(--cyan);}
+  .panel p,.panel li{font-size:14.5px;color:var(--ink2);line-height:1.55;}
+  .panel ul{padding-left:18px;display:flex;flex-direction:column;gap:6px;}
+  .panel b,.panel strong{color:var(--ink);}
+
+  /* Chips */
+  .chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{
+    display:inline-block;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:5px;padding:2px 7px;background:rgba(255,255,255,.02);
+  }
+  .chip b{color:var(--gold);font-weight:600;}
+
+  /* Charts */
+  .chart-box{
+    background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:18px 20px 14px;
+    margin:16px 0;
+  }
+  .chart-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;
+  }
+  .chart-title{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:3px;border-radius:2px;display:inline-block;}
+  .swatch.box{width:10px;height:10px;border-radius:2px;}
+  .chart-box svg{width:100%;height:auto;display:block;}
+  .chart-note{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:8px;line-height:1.45;}
+
+  /* Controls */
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);}
+  .seg button{
+    font-family:var(--mono);font-size:11.5px;color:var(--muted);background:transparent;border:none;
+    padding:5px 11px;cursor:pointer;border-right:1px solid var(--line);transition:all .15s;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button.active{background:rgba(227,179,76,.16);color:var(--gold);font-weight:600;}
+  .seg button:hover:not(.active){color:var(--ink);}
+
+  /* Tables */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:14px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+    text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--bg2);white-space:nowrap;
+  }
+  th.r,td.r{text-align:right;}
+  td{padding:9.5px 12px;border-bottom:1px solid rgba(42,47,44,.7);color:var(--ink2);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  tr.hl td{background:rgba(227,179,76,.06);color:var(--ink);}
+  tr.danger td{background:rgba(212,87,58,.08);}
+  td.mono{font-family:var(--mono);font-size:12.5px;}
+  td.good{color:var(--green);font-weight:600;}
+  td.bad{color:var(--red);font-weight:600;}
+  td.gold{color:var(--gold);font-weight:600;}
+  td.muted{color:var(--muted);}
+
+  /* Risk Cards */
+  .risk-list{display:flex;flex-direction:column;gap:18px;margin-top:16px;}
+  .risk-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 26px;
+    border-left:4px solid var(--red);position:relative;
+  }
+  .risk-card.r2{border-left-color:var(--gold);}
+  .risk-card.r3{border-left-color:var(--cyan);}
+  .risk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px;}
+  .risk-rank{
+    font-family:var(--serif);font-weight:700;font-size:32px;line-height:1;color:var(--gold);
+    margin-right:12px;flex:none;
+  }
+  .risk-title-wrap{display:flex;align-items:baseline;flex:1;min-width:260px;}
+  .risk-title{font-family:var(--serif);font-weight:700;font-size:22px;color:var(--ink);line-height:1.2;}
+  .risk-cols{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin-top:10px;}
+  .fix-box{
+    background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    border-left:2px solid var(--green);
+  }
+  .fix-box .label{color:var(--green);margin-bottom:8px;}
+  .fix-box ul{padding-left:16px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;color:var(--ink2);}
+  .fix-box code{
+    font-family:var(--mono);font-size:12px;color:var(--gold);background:rgba(227,179,76,.09);
+    padding:1px 5px;border-radius:4px;
+  }
+
+  /* Tooltip */
+  #tip{
+    position:fixed;pointer-events:none;z-index:100;display:none;
+    background:rgba(12,14,13,.96);border:1px solid var(--gold-dim);border-radius:8px;
+    padding:8px 11px;font-family:var(--mono);font-size:12px;color:var(--ink);
+    box-shadow:0 8px 24px rgba(0,0,0,.6);max-width:290px;line-height:1.45;
+  }
+  #tip b{color:var(--gold);}
+  .tip{cursor:crosshair;}
+
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:12px;color:var(--faint);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  }
+
+  @media (max-width:960px){
+    .kpi-row,.verdict-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-2,.grid-3,.risk-cols{grid-template-columns:1fr;}
+  }
+  @media (max-width:600px){
+    .kpi-row,.verdict-grid{grid-template-columns:1fr;}
+    header.hero{padding:24px 20px;}
+  }
+  @media print{
+    nav.topbar{display:none;}
+    body{background:#0c0e0d;color:#f0ead9;}
+    .panel,.risk-card,.chart-box,.tbl-wrap{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>DICE &amp; DESTINY · BALANCE REVIEW</div>
+    <div class="navlinks">
+      <a href="#verdicts">Verdicts</a>
+      <a href="#changes">Changes</a>
+      <a href="#sec-a">A · Pacing</a>
+      <a href="#sec-b">B · Double Down</a>
+      <a href="#sec-c">C · Escape</a>
+      <a href="#sec-d">D · Shop</a>
+      <a href="#sec-e">E · Top 3 Risks</a>
+    </div>
+  </div>
+</nav>
+
+<div id="tip"></div>
+
+<div class="wrap">
+  <!-- HEADER -->
+  <header class="hero">
+    <div class="kicker">
+      <span>Nutshell Studio</span><span class="sep">/</span>
+      <span>ult-slot</span><span class="sep">/</span>
+      <span>branch: escape-endgame @ 815068d</span><span class="sep">/</span>
+      <span>2026-12-23</span>
+      <span class="badge-ro">READ-ONLY STATIC + MONTE CARLO ANALYSIS</span>
+    </div>
+    <h1>Too Easy <em>and</em> Too Hard:<br>A Split-Brain Economy</h1>
+    <p class="lede">
+      Deleting rank-scaled <code>IncomeTarget</code> while leaving <code>FastGrowth = 1.42</code> intact and activating the unscaled Escape pot from Day 1 split Dice &amp; Destiny into two opposite failure modes: <strong>Days 1–28 on return runs are trivially easy</strong> (up to 5,498× over target, turning 100% Double Down into a risk-free macro), while <strong>Days 38–42 impose a hard exponential execution wall</strong> ($215M → $238.8B by Day 60) that wipes Escape progress before <strong>99.3%</strong> of maxed runs can ever collect all 10 keys.
+    </p>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="k">Day 60 Target vs Max Income</div>
+        <div class="v bad">$238.8B</div>
+        <div class="s">vs ~$214M/day maxed (15.48× Ledger) — <b>1,115×</b> above ceiling; hard wall at Day 39–41</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Single-Run Escape Odds</div>
+        <div class="v bad">0.72%</div>
+        <div class="s">Median <b>316 days</b> maxed (Lottery 3/3 = 417d) vs ~40-day survival ceiling (death wipes keys)</div>
+      </div>
+      <div class="kpi">
+        <div class="k">100% Double Down Clear Rate</div>
+        <div class="v gold">96.9%</div>
+        <div class="s"><code>smart</code> now beats <code>normal</code>; even blind <code>always</code> clears <b>88.1%</b> and finishes 200/200 runs</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Full 105-Node Tree Spend</div>
+        <div class="v">$5.44B</div>
+        <div class="s"><b>$4.08B</b> at -25% Wholesale; 21 Run Majors = 0.73% ($39.6M); top 66 stat sinks = 83.65%</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ONE-LINE VERDICTS PER PHASE -->
+  <section class="block" id="verdicts">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Executive Summary</div>
+        <h2>One-Line Verdict by Phase</h2>
+      </div>
+    </div>
+    <div class="verdict-grid">
+      <div class="vcard ok">
+        <div class="vcard-top"><span class="phase-tag">Days 1–10</span><span class="pill ok">Well-Tuned (R1)</span></div>
+        <p><strong>Run 1 feels crisp</strong> (Day 3 pinch at 1.48×); <strong>Run 2+ is already trivial</strong> (10×–5,200× target) with zero tension.</p>
+      </div>
+      <div class="vcard easy">
+        <div class="vcard-top"><span class="phase-tag">Days 11–30</span><span class="pill easy">Too Easy → Sudden Cliff</span></div>
+        <p>Day-1 Escape pots ($491K–$2.49M) + flat targets make Days 11–26 effortless, then <code>1.42^d</code> snaps shut at Day 18 (R1) / Day 30 (R2).</p>
+      </div>
+      <div class="vcard hard">
+        <div class="vcard-top"><span class="phase-tag">Days 31–60</span><span class="pill hard">Too Hard (Hard Wall)</span></div>
+        <p><code>DailyTarget</code> rockets from $6.45M (D30) → $214.9M (D40) → <b>$238.8B (D60)</b>; even 263-rank maxed runs die at Day 39–42.</p>
+      </div>
+      <div class="vcard dead">
+        <div class="vcard-top"><span class="phase-tag">Days 60+ / Escape</span><span class="pill crit">Unreachable</span></div>
+        <p>Target hits $238.8B–$53.7T, Mastery victory was removed, and 10-key Escape has <b>&lt;0.7%</b> single-run odds before death resets keys.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECENT CHANGES VERIFIED IN CODE -->
+  <section class="block" id="changes">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Code Audit · Verified on escape-endgame @ 815068d</div>
+        <h2>Six Recent Economy-Affecting Changes</h2>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="panel gold">
+        <div class="label">1 · Double Down = 100% Bonus</div>
+        <p><code>DoubleDownBonus(baseTarget)</code> raised from 20% → <b>100%</b> (<code>Whole(baseTarget * 1.0)</code>), one-day only, paid to wallet <code>Money</code> (not Score/Chips). Missing forces Russian Roulette (<code>1 / (6 - Misses)</code> fatal, burning a chamber even if safe; death wipes Run ranks, wallet, and <b>all Escape keys/pity</b>).</p>
+        <div class="chips"><span class="chip">CabinetRules.cs:14-27,107</span><span class="chip">CabinetSession.cs:376-393,425-498</span><span class="chip">PrestigeDraw.cs:7-18</span></div>
+      </div>
+      <div class="panel warn">
+        <div class="label">2 · Rank-Independent DailyTarget</div>
+        <p><code>IncomeTarget</code> deleted in <code>5042530</code>. <code>ForecastTarget(day) =&gt; DailyTarget(day)</code> uses fixed <code>EarlyTargets</code> ($5K→$33.5K, D1–15), then <b>+42%/day</b> (<code>1.42^(d-15)</code>) through Day 60 ($238.79B), then +14.5%/day. <code>TypicalCash</code> still caps flat at Rank 233 ($9.05M) for Lottery/Bingo.</p>
+        <div class="chips"><span class="chip">CabinetRules.cs:83-125</span><span class="chip">CabinetSession.cs:408</span></div>
+      </div>
+      <div class="panel warn">
+        <div class="label">3 · THE ESCAPE Active Day 1</div>
+        <p><code>unlock_letters</code> deleted (<code>21acfd5</code>). Pot ladder <code>sum(Whole(50000*k^1.6))</code> = $50K (1 key) → $8.68M (10 keys). Train moves on 1-in-12 achievement rolls; arrival at 10 pays raw <code>Credit(Pot)</code> (Jumbo-attributed, counts in <code>day.Earned</code>, skips <code>CashMultiplier</code>) and resets to 1. Key rate <code>min(1, .02*(1+.02*branchRanks+.05*Runs))</code>, pity 80. <b>Resets fully on death.</b></p>
+        <div class="chips"><span class="chip">JackpotLetters.cs:11-94,164-218</span><span class="chip">CabinetSession.cs:136,486</span></div>
+      </div>
+      <div class="panel">
+        <div class="label">4 · Money Decimals</div>
+        <p>Centralized 2-decimal formatting via <code>MoneyFormat.cs</code> (<code>d24bfb9</code>). Purely cosmetic presentation change; zero effect on target thresholds, rounding, or economy math (ignored per brief).</p>
+        <div class="chips"><span class="chip">MoneyFormat.cs</span></div>
+      </div>
+      <div class="panel info">
+        <div class="label">5 · Major-Node Audit (40 → 22)</div>
+        <p>20 passive/scaler nodes demoted, 2 promoted (<code>unlock_d20</code>, <code>p_auto_fire</code>). 21 Run Majors + 1 Afterlife Major = <b>22 total</b>. Zero price/effect change, but exposes how tiny Major spend is (<b>$39.64M = 0.73%</b> of $5.44B) and shifts <code>JourneyBenchmark</code>'s <code>Plan.show</code> (0.42× cost priority weight) off demoted payout scalers.</p>
+        <div class="chips"><span class="chip">SkillTree.asset</span><span class="chip">SkillTree.md:33-40</span><span class="chip">JourneyBenchmark.cs:410</span></div>
+      </div>
+      <div class="panel good">
+        <div class="label">6 · Earlier Arc (Economy Impact)</div>
+        <p><b>Reel Reward Banking</b> (<code>ReelMachine.cs:90-115</code>) stops dropping overflow spins during Fever/Golem/Lottery bursts (~+8–12% late income). <b>Shake Refill</b> (<code>CabinetDriver.cs:156,162</code>, <code>ShakeRefill=10</code>) prevents post-quake droughts. Price smoothing moved Fever/Claw/Scratch earlier; shop auto-select reduces friction; <code>FrameStepBudget</code> (9 steps/frame) is economy-neutral.</p>
+        <div class="chips"><span class="chip">ReelMachine.cs:90-115</span><span class="chip">CabinetRules.cs:40-41</span><span class="chip">CabinetDriver.cs:6-64,156-162</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION A: PACING CURVE -->
+  <section class="block" id="sec-a">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Section A · Pacing Curve</div>
+        <h2>Day Target vs. Realistic Daily Income</h2>
+      </div>
+      <div class="chips" style="margin:0;"><span class="chip">CabinetRules.cs:83-125</span><span class="chip">JourneyBenchmark.cs:367-419</span><span class="chip">Journey-one-day.tsv</span></div>
+    </div>
+
+    <p class="lede" style="font-size:15.5px;max-width:none;">
+      Because <code>DailyTarget(day)</code> is now fixed solely by run day — flat through Day 15 ($5K→$33.5K) then compounding <b>+42%/day</b> through Day 60 ($238.8B) — player difficulty swings violently between <b>zero tension</b> (Days 1–28 on return runs) and a <b>vertical guillotine</b> (Day 18–21 on Run 1, Day 30–31 on Run 2, Day 39–41 at absolute max 263 ranks + 15.48× multiplier).
+    </p>
+
+    <div class="chart-box">
+      <div class="chart-head">
+        <div class="chart-title">Chart A · DailyTarget(day) vs. Expected Daily Income (Log Scale, Days 1–60)</div>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--gold);height:3.5px;"></i>DailyTarget(day)</span>
+          <span><i class="swatch" style="background:var(--red);"></i>Run 1 (1×, +Esc)</span>
+          <span><i class="swatch" style="background:var(--cyan);"></i>Run 2 (2.7×, +Esc)</span>
+          <span><i class="swatch" style="background:var(--green);"></i>Run 4+ Maxed (15.48×, +Esc)</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 860 390" xmlns="http://www.w3.org/2000/svg" aria-label="Pacing curve chart">
+        <!-- Gridlines -->
+        <g stroke="#232825" stroke-width="1">
+          <line x1="76" y1="313.8" x2="830" y2="313.8"/>
+          <line x1="76" y1="277.5" x2="830" y2="277.5"/>
+          <line x1="76" y1="241.2" x2="830" y2="241.2"/>
+          <line x1="76" y1="204.9" x2="830" y2="204.9"/>
+          <line x1="76" y1="168.6" x2="830" y2="168.6"/>
+          <line x1="76" y1="132.2" x2="830" y2="132.2"/>
+          <line x1="76" y1="95.9"  x2="830" y2="95.9"/>
+          <line x1="76" y1="59.6"  x2="830" y2="59.6"/>
+        </g>
+        <!-- Shaded Impossible Zone (Day 40..60) -->
+        <rect x="574.4" y="36" width="255.6" height="296" fill="rgba(212,87,58,0.07)"/>
+        <!-- Vertical Reference Lines -->
+        <line x1="254.9" y1="36" x2="254.9" y2="332" stroke="#8a6f35" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="574.4" y1="36" x2="574.4" y2="332" stroke="#d4573a" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <!-- Axes -->
+        <line x1="76" y1="332" x2="830" y2="332" stroke="#3b423d" stroke-width="1.5"/>
+        <line x1="76" y1="36" x2="76" y2="332" stroke="#3b423d" stroke-width="1.5"/>
+        <!-- Y-Axis Labels -->
+        <g font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="#7c7669" text-anchor="end">
+          <text x="68" y="317.8">$10K</text>
+          <text x="68" y="281.5">$100K</text>
+          <text x="68" y="245.2">$1M</text>
+          <text x="68" y="208.9">$10M</text>
+          <text x="68" y="172.6">$100M</text>
+          <text x="68" y="136.2">$1B</text>
+          <text x="68" y="99.9">$10B</text>
+          <text x="68" y="63.6">$100B</text>
+        </g>
+        <!-- X-Axis Labels -->
+        <g font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="#7c7669" text-anchor="middle">
+          <text x="76.0"  y="352">D1</text>
+          <text x="191.0" y="352">D10</text>
+          <text x="254.9" y="352" fill="#e3b34c">D15</text>
+          <text x="318.8" y="352">D20</text>
+          <text x="446.6" y="352">D30</text>
+          <text x="574.4" y="352" fill="#d4573a" font-weight="600">D40</text>
+          <text x="702.2" y="352">D50</text>
+          <text x="830.0" y="352" fill="#d4573a">D60</text>
+          <text x="453" y="376" fill="#6b665a">Single-Run Day Number (log₁₀ USD)</text>
+        </g>
+        <!-- Polylines (exact computed coordinates) -->
+        <polyline fill="none" stroke="#69b48d" stroke-width="2.5"
+          points="76.0,232.2 88.8,219.9 101.6,202.4 114.3,195.0 127.1,187.7 139.9,180.9 152.7,174.2 165.5,170.2 178.2,168.0 191.0,165.6 203.8,163.5 216.6,162.8 229.4,162.1 242.1,161.7 254.9,161.2 267.7,160.6 280.5,160.1 293.3,159.6 306.0,159.1 318.8,158.7 331.6,158.4 344.4,158.1 357.2,157.8 369.9,157.5 382.7,157.2 395.5,156.9 408.3,156.7 421.1,156.6 433.8,156.6 446.6,156.6 459.4,156.6 472.2,156.6 484.9,156.6 497.7,156.6 510.5,156.6 523.3,156.6 536.1,156.6 548.8,156.6 561.6,156.6 574.4,156.6 587.2,156.6 600.0,156.6 612.7,156.6 625.5,156.6 638.3,156.6 651.1,156.6 663.9,156.6 676.6,156.6 689.4,156.6 702.2,156.6 715.0,156.6 727.8,156.6 740.5,156.6 753.3,156.6 766.1,156.6 778.9,156.6 791.7,156.6 804.4,156.5 817.2,156.5 830.0,156.5"/>
+        <polyline fill="none" stroke="#6fa8c9" stroke-width="2.2"
+          points="76.0,275.0 88.8,266.6 101.6,261.0 114.3,255.4 127.1,250.1 139.9,247.3 152.7,241.8 165.5,240.1 178.2,237.6 191.0,235.3 203.8,227.1 216.6,222.7 229.4,220.4 242.1,219.6 254.9,219.0 267.7,218.5 280.5,216.9 293.3,216.0 306.0,215.6 318.8,214.8 331.6,214.4 344.4,213.6 357.2,212.9 369.9,212.2 382.7,211.9 395.5,211.2 408.3,210.6 421.1,210.3 433.8,209.7 446.6,208.7 459.4,207.6 472.2,207.0 484.9,206.5 497.7,206.0 510.5,205.0 523.3,204.6 536.1,203.7 548.8,203.3 561.6,202.4 574.4,202.0 587.2,201.3 600.0,200.9 612.7,200.6 625.5,199.9 638.3,199.5 651.1,198.9 663.9,198.3 676.6,198.0 689.4,197.4 702.2,197.0 715.0,196.7 727.8,196.5 740.5,196.2 753.3,195.8 766.1,195.5 778.9,195.2 791.7,194.9 804.4,194.7 817.2,194.4 830.0,194.3"/>
+        <polyline fill="none" stroke="#d4573a" stroke-width="2.2"
+          points="76.0,317.4 88.8,314.4 101.6,310.3 114.3,304.6 127.1,299.7 139.9,297.2 152.7,292.6 165.5,291.4 178.2,289.3 191.0,284.3 203.8,282.9 216.6,281.6 229.4,280.3 242.1,279.7 254.9,274.7 267.7,273.8 280.5,267.8 293.3,267.2 306.0,266.7 318.8,264.6 331.6,263.4 344.4,256.6 357.2,256.2 369.9,255.9 382.7,254.5 395.5,254.3 408.3,247.9 421.1,247.4 433.8,247.0 446.6,246.5 459.4,246.2 472.2,245.9 484.9,245.6 497.7,245.3 510.5,240.3 523.3,239.9 536.1,239.0 548.8,238.6 561.6,238.3 574.4,237.6 587.2,236.5 600.0,235.5 612.7,235.0 625.5,234.1 638.3,233.2 651.1,232.8 663.9,232.0 676.6,231.6 689.4,231.2 702.2,231.0 715.0,230.9 727.8,230.7 740.5,230.6 753.3,230.5 766.1,227.5 778.9,227.4 791.7,227.3 804.4,227.2 817.2,227.1 830.0,227.0"/>
+        <polyline fill="none" stroke="#e3b34c" stroke-width="3.2"
+          points="76.0,324.8 88.8,321.1 101.6,316.4 114.3,312.3 127.1,309.1 139.9,306.4 152.7,304.6 165.5,302.9 178.2,301.8 191.0,300.7 203.8,299.7 216.6,298.8 229.4,297.6 242.1,296.5 254.9,294.8 267.7,289.3 280.5,283.7 293.3,278.2 306.0,272.8 318.8,267.0 331.6,261.6 344.4,256.1 357.2,250.5 369.9,245.0 382.7,239.7 395.5,233.8 408.3,228.4 421.1,222.9 433.8,217.3 446.6,211.8 459.4,206.3 472.2,200.7 484.9,195.2 497.7,189.7 510.5,184.2 523.3,178.6 536.1,173.1 548.8,167.6 561.6,162.0 574.4,156.5 587.2,151.0 600.0,145.4 612.7,139.9 625.5,134.4 638.3,128.8 651.1,123.3 663.9,117.8 676.6,112.2 689.4,106.7 702.2,101.2 715.0,95.7 727.8,90.1 740.5,84.6 753.3,79.1 766.1,73.5 778.9,68.0 791.7,62.5 804.4,56.9 817.2,51.4 830.0,45.9"/>
+        <!-- Annotations -->
+        <g font-family="ui-monospace,Consolas,monospace" font-size="11.5">
+          <text x="249" y="54" text-anchor="end" fill="#e3b34c">D15: $33.5K shelf ends</text>
+          <text x="249" y="69" text-anchor="end" fill="#9a9484">1.42×/day cliff starts →</text>
+          <text x="582" y="54" fill="#d4573a" font-weight="600">D40 HARD CEILING ($214.9M)</text>
+          <text x="582" y="69" fill="#9a9484">Maxed 263-rank cabinet dies here</text>
+          <text x="824" y="149" text-anchor="end" fill="#69b48d">Max income ~$214M/d (flat)</text>
+          <text x="824" y="38" text-anchor="end" fill="#e3b34c" font-weight="600">D60: $238.8B (1,115× gap)</text>
+          <text x="330" y="294" fill="#d4573a">R1 wall D18–21</text>
+          <text x="466" y="226" fill="#6fa8c9">R2 wall D30–31</text>
+        </g>
+        <!-- Interactive hover points -->
+        <g class="tip" data-tip="&lt;b&gt;Day 3 (Run 1 Pinch)&lt;/b&gt;&lt;br&gt;Target: $8,500 · Run 1 est: ~$12.6K (1.48×)&lt;br&gt;Tightest early day before Snowball; Strong shooters often miss here.">
+          <circle cx="101.6" cy="316.4" r="5" fill="#e3b34c" stroke="#0c0e0d" stroke-width="1.5"/>
+        </g>
+        <g class="tip" data-tip="&lt;b&gt;Day 15 (EarlyTargets Shelf End)&lt;/b&gt;&lt;br&gt;Target: $33,500&lt;br&gt;Run 1: ~$120K (3.6×) · Run 2: ~$4.1M (122×) · Run 4+: ~$160M (4,772×)">
+          <circle cx="254.9" cy="294.8" r="5" fill="#e3b34c" stroke="#0c0e0d" stroke-width="1.5"/>
+        </g>
+        <g class="tip" data-tip="&lt;b&gt;Day 20 (Run 1 Crossover)&lt;/b&gt;&lt;br&gt;Target: $195,000&lt;br&gt;Run 1 (core): ~$109K (0.56×) · Run 1 (+Esc flow): ~$228K (1.17×)&lt;br&gt;Run 2: ~$5.3M (27×) · Run 4+: ~$187M (961×)">
+          <circle cx="318.8" cy="267.0" r="5.5" fill="#d4573a" stroke="#0c0e0d" stroke-width="1.5"/>
+        </g>
+        <g class="tip" data-tip="&lt;b&gt;Day 30 (Run 2 Crossover)&lt;/b&gt;&lt;br&gt;Target: $6,450,000&lt;br&gt;Run 1: ~$716K (0.11×) · Run 2: ~$7.9M (1.22×)&lt;br&gt;Run 4+: ~$214M (33.1×) — all 263 ranks already bought by D28">
+          <circle cx="446.6" cy="211.8" r="5.5" fill="#6fa8c9" stroke="#0c0e0d" stroke-width="1.5"/>
+        </g>
+        <g class="tip" data-tip="&lt;b&gt;Day 40 (Absolute Survival Ceiling)&lt;/b&gt;&lt;br&gt;Target: $214,900,000&lt;br&gt;Run 4+ Maxed (263r, 15.48×): ~$213.6M (0.99×)&lt;br&gt;Day 42 hits $433.4M (2× max income) → guaranteed death">
+          <circle cx="574.4" cy="156.5" r="6" fill="#d4573a" stroke="#f0ead9" stroke-width="1.5"/>
+        </g>
+        <g class="tip" data-tip="&lt;b&gt;Day 60 (End of FastGrowth)&lt;/b&gt;&lt;br&gt;Target: $238,792,300,000 ($238.8B)&lt;br&gt;Maxed Cabinet Income: ~$214M/day&lt;br&gt;Shortfall: 1,115× — 0.00% survival">
+          <circle cx="830.0" cy="45.9" r="5.5" fill="#e3b34c" stroke="#0c0e0d" stroke-width="1.5"/>
+        </g>
+      </svg>
+      <div class="chart-note">Curves computed from <code>CabinetRules.DailyTarget</code>, <code>DailyCashBeforeMultipliers</code> (extrapolated modestly +35% across Ranks 234–263 plus +12% Reel Banking/Shake Refill buff), <code>Ledger[0..5] × Binder Mastery</code>, and smoothed Escape pot flow. Hover dots for exact values.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel warn">
+        <div class="label">Tightest Days &amp; Death Walls</div>
+        <ul>
+          <li><b>Tightest early day — Run 1, Day 3 ($8,500):</b> Expected income ~$12.6K (<b>1.48×</b> target, CV ≈ 0.41 → ~17% miss rate; confirmed in <code>Journey.md</code> where Strong-shot profiles die here).</li>
+          <li><b>Run 1 Hard Wall — Days 18–21 ($96K → $275K):</b> Without an Escape pot pop, core income (~$84K–$109K) falls below <code>DailyTarget</code> on <b>Day 18</b> (0.87×). One early 3-key Escape pop ($491.5K) delays death to Day 22–25.</li>
+          <li><b>Run 2 Wall — Day 30–31 ($6.45M → $9.15M):</b> Cruises at 12×–150× target for 26 days, then dies in 3 days.</li>
+          <li><b>Absolute Ceiling — Day 39–41 ($151.3M → $305.2M):</b> Even a maxed 263-rank, 15.48× cabinet (~$214M/d) hits 1.00× on <b>Day 40 ($214.9M)</b> and 0.49× on Day 42 ($433.4M).</li>
+        </ul>
+      </div>
+      <div class="panel gold">
+        <div class="label">Where Money &amp; Targets Become Trivial</div>
+        <ul>
+          <li><b>Run 1, Days 8–15 ($20K → $33.5K):</b> Target growth flattens to +6.5%/day while early unlocks + Day-1 Escape pots push income to 2×–4× target.</li>
+          <li><b>Run 2+, Days 1–26:</b> Because <code>IncomeTarget</code> is gone, Day 15's $33.5K target faces <b>$3.5M–$4.1M/day</b> on Run 2 (122×) and <b>$159M/day</b> on Run 4+ (<b>4,739×</b>; peaks at <b>5,498×</b> on Day 12!).</li>
+          <li><b>Full Tree Saturation — Run 4+, Day 28:</b> Max-prestige players buy all 263/263 Run ranks by Day 28 ($3.76B spent with discounts) while Day 28's target is still just $3.20M (66× margin) — zero meaningful spend for the remaining 12 days until Day 40 kills them.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Reassessing the Old Benchmark (251m smart vs. 239m normal) Under Current Rules</h3>
+    <p style="font-size:14.5px;color:var(--ink2);margin-bottom:8px;">
+      In <code>Journey-one-day.tsv</code> (256 ranks, old <code>IncomeTarget</code> + 20% DD, no Escape), <code>smart</code> lost to <code>normal</code> (<b>251.3m / 7.0 resets</b> vs. <b>239.5m / 5.5 resets</b>). Our 200-seed Monte Carlo (263 ranks, calibrated to <code>DailyCashBeforeMultipliers</code> and <code>CV=0.41</code> from <code>Cabinet-openings.tsv</code>) reproduces that exact penalty on the old rules (+13.3m / +1.0 rst), then isolates each current change:
+    </p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Build &amp; Double Down Policy (200 Seeds Each)</th>
+            <th class="r">263r Clear</th>
+            <th class="r">Escaped</th>
+            <th class="r">Model Med. Min</th>
+            <th class="r">Unity-Scaled*</th>
+            <th class="r">Med. Days</th>
+            <th class="r">Resets</th>
+            <th class="r">DD Win %</th>
+            <th class="r">Med. DD Bonus</th>
+            <th class="r">Med. Esc Pot</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>OLD: IncomeTarget + 20% DD · <code>normal</code></td>
+            <td class="r mono">200/200</td><td class="r mono muted">—</td>
+            <td class="r mono">317.6m</td><td class="r mono">239.5m</td>
+            <td class="r mono">179.0d</td><td class="r mono">6.0</td>
+            <td class="r mono muted">—</td><td class="r mono muted">$0</td><td class="r mono muted">$0</td>
+          </tr>
+          <tr class="danger">
+            <td>OLD: IncomeTarget + 20% DD · <code>smart</code></td>
+            <td class="r mono">200/200</td><td class="r mono muted">—</td>
+            <td class="r mono bad">330.9m (+13.3m)</td><td class="r mono bad">251.3m</td>
+            <td class="r mono">182.0d</td><td class="r mono bad">7.0</td>
+            <td class="r mono bad">38.3%</td><td class="r mono">$22.1M</td><td class="r mono muted">$0</td>
+          </tr>
+          <tr>
+            <td>CURR (no Escape): DailyTarget + 100% DD · <code>normal</code></td>
+            <td class="r mono">200/200</td><td class="r mono muted">—</td>
+            <td class="r mono">307.4m</td><td class="r mono">~232m</td>
+            <td class="r mono">175.0d</td><td class="r mono">5.0</td>
+            <td class="r mono muted">—</td><td class="r mono muted">$0</td><td class="r mono muted">$0</td>
+          </tr>
+          <tr>
+            <td>CURR (no Escape): DailyTarget + 100% DD · <code>smart</code></td>
+            <td class="r mono">200/200</td><td class="r mono muted">—</td>
+            <td class="r mono">308.7m (+1.3m)</td><td class="r mono">~233m</td>
+            <td class="r mono">172.0d</td><td class="r mono">5.0</td>
+            <td class="r mono good">98.1%</td><td class="r mono gold">$140.5M</td><td class="r mono muted">$0</td>
+          </tr>
+          <tr>
+            <td><b>CURR FULL</b> (+Day-1 Escape + 100% DD) · <code>normal</code></td>
+            <td class="r mono">200/200</td><td class="r mono bad">1 (0.5%)</td>
+            <td class="r mono">274.1m</td><td class="r mono">~207m</td>
+            <td class="r mono">154.0d</td><td class="r mono good">4.0</td>
+            <td class="r mono muted">—</td><td class="r mono muted">$0</td><td class="r mono gold">$132.7M</td>
+          </tr>
+          <tr class="hl">
+            <td><b>CURR FULL</b> (+Day-1 Escape + 100% DD) · <code>smart</code></td>
+            <td class="r mono">200/200</td><td class="r mono bad">0 (0.0%)</td>
+            <td class="r mono good">273.1m (−1.0m)</td><td class="r mono good">~206m</td>
+            <td class="r mono good">150.0d</td><td class="r mono good">4.0</td>
+            <td class="r mono good">96.9%</td><td class="r mono gold">$161.6M</td><td class="r mono gold">$126.5M</td>
+          </tr>
+          <tr>
+            <td><b>CURR FULL</b> (+Day-1 Escape + 100% DD) · <code>always</code></td>
+            <td class="r mono good">200/200</td><td class="r mono bad">1 (0.5%)</td>
+            <td class="r mono">282.8m (+8.7m)</td><td class="r mono">~213m</td>
+            <td class="r mono">153.0d</td><td class="r mono">5.0</td>
+            <td class="r mono gold">88.1%</td><td class="r mono gold">$239.7M</td><td class="r mono gold">$126.2M</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="chart-note">*<code>DailyCashBeforeMultipliers</code> is ~20% conservative vs. full Unity physics with link skills active, so absolute model times sit ~24% above Unity's 239.5m baseline; scaling proportionally to <code>Journey-one-day.tsv</code> puts current 263-rank completion at <b>~205–213 minutes (~3.5h)</b> — ~30 min faster than the 4h pacing target — while <code>always</code> doubling went from 0/12 completion (68 resets) to <b>200/200 completion (88.1% win rate!)</b>.</p>
+  </section>
+
+  <!-- SECTION B: DOUBLE DOWN EV -->
+  <section class="block" id="sec-b">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Section B · Double Down Expected Value</div>
+        <h2>Free Money on Days 1–35, Suicide at the Cliff, Dead at Day 60</h2>
+      </div>
+      <div class="seg" id="miss-seg" role="group" aria-label="Roulette misses selector">
+        <button class="active" data-m="0">0 Misses (1/6 death)</button>
+        <button data-m="2">2 Misses (1/4 death)</button>
+        <button data-m="4">4 Misses (1/2 death)</button>
+      </div>
+    </div>
+
+    <div class="panel gold" style="margin-bottom:16px;">
+      <div class="label">Exact Contract &amp; Fail Consequence</div>
+      <p>
+        <b>Reward:</b> Clearing <code>2 × BaseTarget</code> adds <code>+100% BaseTarget</code> to wallet <code>Money</code> only (never adds to <code>Score</code> or Ghost Chips; <code>CabinetSession.cs:388-392</code>).
+        <b>Risk:</b> The danger is the <b>dead zone</b> where <code>BaseTarget ≤ Earned &lt; 2 × BaseTarget</code> — staying at 1× guarantees safety, whereas doubling forces a Russian Roulette spin (<code>P(death) = 1 / (6 - Misses)</code>). Even a safe spin permanently burns a chamber and still advances the day counter to <code>day + 1</code> (+42% harder target). A fatal spin wipes <b>all Run ranks</b> (rebuildable at -60% up to <code>BestRunRanks</code>, so ~40% sunk cash loss), wallet cash, <b>and all Escape keys &amp; pity counters</b> (<code>CabinetSession.cs:465-498</code>).
+      </p>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-head">
+        <div class="chart-title">Chart B · Double Down EV as % of Base Target (<span id="b-mode-lbl">0 Misses · 1/6 Fatal Risk</span>)</div>
+        <div class="legend">
+          <span><i class="swatch box" style="background:var(--gold);"></i>Raw Cash EV (P(2×) × T)</span>
+          <span><i class="swatch box" style="background:var(--green);"></i>Net Risk-Adj EV ≥ 0</span>
+          <span><i class="swatch box" style="background:var(--red);"></i>Net Risk-Adj EV &lt; 0 (clamped at −118%)</span>
+        </div>
+      </div>
+      <svg id="chart-b" viewBox="0 0 860 368" xmlns="http://www.w3.org/2000/svg" aria-label="Double Down EV bar chart">
+        <!-- Gridlines: y0=182, 1.25px per 1% -->
+        <g stroke="#232825" stroke-width="1">
+          <line x1="68" y1="57"  x2="835" y2="57"/>
+          <line x1="68" y1="119.5" x2="835" y2="119.5"/>
+          <line x1="68" y1="244.5" x2="835" y2="244.5"/>
+          <line x1="68" y1="307" x2="835" y2="307"/>
+        </g>
+        <line x1="68" y1="182" x2="835" y2="182" stroke="#5b574c" stroke-width="1.5"/>
+        <line x1="68" y1="38"  x2="68"  y2="336" stroke="#3b423d" stroke-width="1.5"/>
+        <g font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="#7c7669" text-anchor="end">
+          <text x="60" y="61">+100%</text>
+          <text x="60" y="123.5">+50%</text>
+          <text x="60" y="186">0%</text>
+          <text x="60" y="248.5">−50%</text>
+          <text x="60" y="311">−100%</text>
+        </g>
+        <!-- Bars rendered statically for m=0 and dynamically updated by JS toggle -->
+        <g id="chart-b-bars">
+          <!-- D5 Run 1 -->
+          <g class="tip" data-idx="0" data-tip="&lt;b&gt;Day 5 · Run 1 (Fresh, 1×)&lt;/b&gt;&lt;br&gt;BaseT $13.5K · Mean ~$35K (1.30× of 2T)&lt;br&gt;P(2×)=67.8%, DeadZone=30.9%&lt;br&gt;Raw EV: +$9.1K (+67.8%) · Net EV: +$7.0K (+51.7%)">
+            <rect x="86" y="97.2" width="28" height="84.8" rx="3" fill="#e3b34c"/>
+            <rect class="netbar" x="118" y="117.4" width="28" height="64.6" rx="3" fill="#69b48d"/>
+            <text x="100" y="91" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#e3b34c">+68%</text>
+            <text class="netlbl" x="132" y="111" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">+52%</text>
+            <text x="116" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#cfc9b8">D5 · R1</text>
+          </g>
+          <!-- D5 Run 2+ -->
+          <g class="tip" data-idx="1" data-tip="&lt;b&gt;Day 5 · Run 2+ (2.7×–15.5×)&lt;/b&gt;&lt;br&gt;BaseT $13.5K · Mean $260K–$9.5M&lt;br&gt;P(2×)=100.0%, DeadZone=0.0%&lt;br&gt;Pure free +$13.5K (+100% EV)">
+            <rect x="180" y="57.0" width="28" height="125.0" rx="3" fill="#e3b34c"/>
+            <rect class="netbar" x="212" y="57.0" width="28" height="125.0" rx="3" fill="#69b48d"/>
+            <text x="194" y="51" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#e3b34c">+100%</text>
+            <text class="netlbl" x="226" y="51" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">+100%</text>
+            <text x="210" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#cfc9b8">D5 · R2+</text>
+          </g>
+          <!-- D20 Run 1 -->
+          <g class="tip" data-idx="2" data-tip="&lt;b&gt;Day 20 · Run 1 (No Escape Pop)&lt;/b&gt;&lt;br&gt;BaseT $195K · Mean ~$350K (0.90× of 2T)&lt;br&gt;P(1×)=90.1%, P(2×)=31.9%, DeadZone=58.2%&lt;br&gt;Raw EV: +$62.1K · Net EV: −$927K (−476% of T!)">
+            <rect x="274" y="142.1" width="28" height="39.9" rx="3" fill="#e3b34c"/>
+            <rect class="netbar" x="306" y="182" width="28" height="147.5" rx="3" fill="#d4573a"/>
+            <text x="288" y="136" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#e3b34c">+32%</text>
+            <text class="netlbl" x="320" y="324" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f0ead9">−476%</text>
+            <text x="304" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#cfc9b8">D20 · R1</text>
+          </g>
+          <!-- D20 Run 1 + Esc -->
+          <g class="tip" data-idx="3" data-tip="&lt;b&gt;Day 20 · Run 1 (+Escape Snowball)&lt;/b&gt;&lt;br&gt;BaseT $195K · Mean ~$950K (2.44× of 2T)&lt;br&gt;P(2×)=98.0%, DeadZone=2.0%&lt;br&gt;Raw EV: +$191K · Net EV: +$120K (+62%)">
+            <rect x="368" y="59.5" width="28" height="122.5" rx="3" fill="#e3b34c"/>
+            <rect class="netbar" x="400" y="104.8" width="28" height="77.2" rx="3" fill="#69b48d"/>
+            <text x="382" y="53" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#e3b34c">+98%</text>
+            <text class="netlbl" x="414" y="99" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">+62%</text>
+            <text x="398" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#cfc9b8">D20 · R1+E</text>
+          </g>
+          <!-- D20 Run 2+ -->
+          <g class="tip" data-idx="4" data-tip="&lt;b&gt;Day 20 · Run 2+ (2.7×–15.5×)&lt;/b&gt;&lt;br&gt;BaseT $195K · Mean $7.5M–$120M&lt;br&gt;P(2×)=100.0%, DeadZone=0.0%&lt;br&gt;No-brainer +$195K (+100% EV)">
+            <rect x="462" y="57.0" width="28" height="125.0" rx="3" fill="#e3b34c"/>
+            <rect class="netbar" x="494" y="57.0" width="28" height="125.0" rx="3" fill="#69b48d"/>
+            <text x="476" y="51" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#e3b34c">+100%</text>
+            <text class="netlbl" x="508" y="51" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">+100%</text>
+            <text x="492" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#cfc9b8">D20 · R2+</text>
+          </g>
+          <!-- D30 Run 4+ -->
+          <g class="tip" data-idx="5" data-tip="&lt;b&gt;Day 30 · Run 4+ (Maxed)&lt;/b&gt;&lt;br&gt;BaseT $6.45M · Mean ~$175M (13.6× of 2T)&lt;br&gt;P(2×)=100.0%, DeadZone=0.0%&lt;br&gt;No-brainer +$6.45M (+100% EV)">
+            <rect x="556" y="57.0" width="28" height="125.0" rx="3" fill="#e3b34c"/>
+            <rect class="netbar" x="588" y="57.0" width="28" height="125.0" rx="3" fill="#69b48d"/>
+            <text x="570" y="51" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#e3b34c">+100%</text>
+            <text class="netlbl" x="602" y="51" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">+100%</text>
+            <text x="586" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#cfc9b8">D30 · R4+</text>
+          </g>
+          <!-- D38 Run 4+ -->
+          <g class="tip" data-idx="6" data-tip="&lt;b&gt;Day 38 · Run 4+ (Pre-Cliff)&lt;/b&gt;&lt;br&gt;BaseT $106.6M · Mean ~$210M (0.98× of 2T)&lt;br&gt;P(1×)=93.6%, P(2×)=40.7%, DeadZone=52.9%&lt;br&gt;Raw EV: +$43.4M · Net EV: −$210M (−197% of T)">
+            <rect x="650" y="131.1" width="28" height="50.9" rx="3" fill="#e3b34c"/>
+            <rect class="netbar" x="682" y="182" width="28" height="147.5" rx="3" fill="#d4573a"/>
+            <text x="664" y="125" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#e3b34c">+41%</text>
+            <text class="netlbl" x="696" y="324" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#f0ead9">−197%</text>
+            <text x="680" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#cfc9b8">D38 · R4+</text>
+          </g>
+          <!-- D60 Maxed -->
+          <g class="tip" data-idx="7" data-tip="&lt;b&gt;Day 60 · Any Run (Dead Mechanic)&lt;/b&gt;&lt;br&gt;BaseT $238.8B · Max Income ~$214M&lt;br&gt;P(1×)=0.0%, P(2×)=0.0%&lt;br&gt;Unreachable: 0% clear rate, EV = $0">
+            <rect x="744" y="179" width="28" height="3" fill="#6b665a"/>
+            <rect class="netbar" x="776" y="179" width="28" height="3" fill="#6b665a"/>
+            <text x="774" y="168" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#d4573a" font-weight="600">$0 (0%)</text>
+            <text x="774" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#d4573a">D60 · Dead</text>
+          </g>
+        </g>
+      </svg>
+      <div class="chart-note">LogNormal earnings model with empirical <code>CV = 0.41</code> (<code>Cabinet-openings.tsv</code>). Risk-adjusted loss on wipe = <code>40% × RunSpend + 1.5 × EscapePotAtRisk</code> plus <code>15%</code> chamber-burn penalty on safe Roulette spins. Toggle Misses above to see risk escalate from 1/6 → 1/4 → 1/2.</div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="ev-table">
+        <thead>
+          <tr>
+            <th>Scenario (Single-Run Day)</th>
+            <th class="r">Base Target (T)</th>
+            <th class="r">Mean / 2T</th>
+            <th class="r">P(1×)</th>
+            <th class="r">P(2×)</th>
+            <th class="r">Dead Zone</th>
+            <th class="r">Raw Cash EV</th>
+            <th class="r">Net EV (<span id="ev-m-hdr">m=0</span>)</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-row="0"><td><b>Day 5</b> · Run 1 (fresh, ~10r, 1×)</td><td class="r mono">$13,500</td><td class="r mono">1.30×</td><td class="r mono">98.7%</td><td class="r mono">67.8%</td><td class="r mono bad">30.9%</td><td class="r mono gold">+$9,149</td><td class="r mono good netcell">+$6,985</td><td class="vercell">Real gamble (borderline +EV)</td></tr>
+          <tr data-row="1" class="hl"><td><b>Day 5</b> · Run 2+ (2.7×–15.5×)</td><td class="r mono">$13,500</td><td class="r mono good">9.6–352×</td><td class="r mono good">100%</td><td class="r mono good">100%</td><td class="r mono good">0.0%</td><td class="r mono gold">+$13,500</td><td class="r mono good netcell">+$13,500</td><td class="vercell"><b>No-brainer</b> (0% risk)</td></tr>
+          <tr data-row="2" class="danger"><td><b>Day 20</b> · Run 1 (no Escape pop)</td><td class="r mono">$195,000</td><td class="r mono bad">0.90×</td><td class="r mono">90.1%</td><td class="r mono bad">31.9%</td><td class="r mono bad">58.2%</td><td class="r mono">+$62,127</td><td class="r mono bad netcell">−$927,217</td><td class="vercell"><b>Trap</b> (huge wipe loss)</td></tr>
+          <tr data-row="3"><td><b>Day 20</b> · Run 1 (+Escape snowball)</td><td class="r mono">$195,000</td><td class="r mono good">2.44×</td><td class="r mono good">100%</td><td class="r mono good">98.0%</td><td class="r mono">2.0%</td><td class="r mono gold">+$191,173</td><td class="r mono good netcell">+$120,437</td><td class="vercell">Strong +EV</td></tr>
+          <tr data-row="4" class="hl"><td><b>Day 20</b> · Run 2+ (2.7×–15.5×)</td><td class="r mono">$195,000</td><td class="r mono good">19–308×</td><td class="r mono good">100%</td><td class="r mono good">100%</td><td class="r mono good">0.0%</td><td class="r mono gold">+$195,000</td><td class="r mono good netcell">+$195,000</td><td class="vercell"><b>No-brainer</b> (0% risk)</td></tr>
+          <tr data-row="5" class="hl"><td><b>Day 30</b> · Run 4+ (maxed, 15.5×)</td><td class="r mono">$6,450,000</td><td class="r mono good">13.6×</td><td class="r mono good">100%</td><td class="r mono good">100%</td><td class="r mono good">0.0%</td><td class="r mono gold">+$6,450,000</td><td class="r mono good netcell">+$6,450,000</td><td class="vercell"><b>No-brainer</b> (free $6.45M)</td></tr>
+          <tr data-row="6" class="danger"><td><b>Day 38</b> · Run 4+ (cliff approach)</td><td class="r mono">$106,600,000</td><td class="r mono bad">0.98×</td><td class="r mono">93.6%</td><td class="r mono bad">40.7%</td><td class="r mono bad">52.9%</td><td class="r mono">+$43,378,444</td><td class="r mono bad netcell">−$210,065,184</td><td class="vercell"><b>Hard pass</b> (wipes 6–7 keys)</td></tr>
+          <tr data-row="7" class="danger"><td><b>Day 60</b> · Any Run (maxed 263r)</td><td class="r mono bad">$238,792,300,000</td><td class="r mono bad">0.00×</td><td class="r mono bad">0.0%</td><td class="r mono bad">0.0%</td><td class="r mono muted">0.0%</td><td class="r mono muted">$0</td><td class="r mono muted netcell">$0</td><td class="vercell"><b>Unreachable</b> (dead D40–42)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="chart-note"><b>Verdict on Double Down:</b> Raising the bonus to 100% fixed the old "always losing bet" bug, but combined with fixed <code>DailyTarget</code> it overshot into a <b>binary degenerate mechanic</b>. Across Days 1–35 of return runs (where <code>Mean / 2T</code> exceeds the <b>1.65×–2.50×</b> breakeven threshold by 10×–300×), it is an automatic no-brainer; it only becomes a real risk/reward choice during a narrow 2-day window right before each run's exponential death cliff. Note: On <b>Campaign Day 60</b> (typically Run 3, Day ~18–20), Double Down is again a 100% no-brainer (+$195K).</p>
+  </section>
+
+  <!-- SECTION C: ESCAPE ECONOMY -->
+  <section class="block" id="sec-c">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Section C · The Escape Endgame</div>
+        <h2>300× Key Disparity, Early Pot Flood, and Late Pot Extinction</h2>
+      </div>
+      <div class="chips" style="margin:0;"><span class="chip">JackpotLetters.cs:11-218</span><span class="chip">CabinetSession.cs:136,486</span></div>
+    </div>
+
+    <p class="lede" style="font-size:15.5px;max-width:none;">
+      Auditing every call site across all 10 mechanics exposes a structural flaw: 5 mechanics (Slots, Cards, Claw, Gacha, Scratch) roll the <code>2%–3.9%</code> key probability on <b>every play</b> (1.3–10.6 days), while 4 mechanics (Derby, Roulette, Jumbo, Lottery) stack that same <code>2%–3.9%</code> roll <b>on top of a 1.2%–14.4% rare jackpot</b> — creating a <b>320× spread</b> (1.3 days for Slots vs. <b>417 days for Lottery</b>). Because death resets all keys and pity counters (<code>CabinetSession.cs:486</code>) and <code>DailyTarget</code> terminates every run around Day 40, the 10-key Escape is practically unreachable.
+    </p>
+
+    <div class="chart-box">
+      <div class="chart-head">
+        <div class="chart-title">Chart C · Expected Days to Earn Each Escape Key (Log Scale) vs. Day-40 Survival Ceiling</div>
+        <div class="legend">
+          <span><i class="swatch box" style="background:var(--green);"></i>Maxed Endgame (full branch, 5 prestiges, p≈3.9%)</span>
+          <span><i class="swatch box" style="background:var(--gold-dim);"></i>Mid-Game (half branch, 2 prestiges, p≈2.8%)</span>
+          <span><i class="swatch" style="background:var(--red);height:2px;"></i>Day-40 Single-Run Ceiling</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 860 392" xmlns="http://www.w3.org/2000/svg" aria-label="Escape key timeline chart">
+        <!-- Vertical gridlines (log10(0.5)..log10(1000) across x=140..810) -->
+        <g stroke="#232825" stroke-width="1">
+          <line x1="201.1" y1="30" x2="201.1" y2="365"/>
+          <line x1="297.9" y1="30" x2="297.9" y2="365"/>
+          <line x1="404.1" y1="30" x2="404.1" y2="365"/>
+          <line x1="607.0" y1="30" x2="607.0" y2="365"/>
+          <line x1="703.9" y1="30" x2="703.9" y2="365"/>
+          <line x1="810.0" y1="30" x2="810.0" y2="365"/>
+        </g>
+        <!-- Danger zone past Day 40 (x=526.3) -->
+        <rect x="526.3" y="30" width="283.7" height="335" fill="rgba(212,87,58,0.08)"/>
+        <line x1="526.3" y1="24" x2="526.3" y2="368" stroke="#d4573a" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="534" y="36" font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="#d4573a" font-weight="600">DAY 40 DEATH WALL (Maxed Run Ceiling)</text>
+        <!-- Axes -->
+        <line x1="140" y1="30" x2="140" y2="365" stroke="#3b423d" stroke-width="1.5"/>
+        <line x1="140" y1="365" x2="810" y2="365" stroke="#3b423d" stroke-width="1.5"/>
+        <!-- X Labels -->
+        <g font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="#7c7669" text-anchor="middle">
+          <text x="201.1" y="382">1d</text>
+          <text x="297.9" y="382">3d</text>
+          <text x="404.1" y="382">10d</text>
+          <text x="526.3" y="382" fill="#d4573a" font-weight="600">40d</text>
+          <text x="607.0" y="382">100d</text>
+          <text x="703.9" y="382">300d</text>
+          <text x="810.0" y="382">1000d</text>
+        </g>
+        <!-- 10 Mechanic Bars -->
+        <g font-family="system-ui,sans-serif" font-size="12.5">
+          <!-- Slots -->
+          <g class="tip" data-tip="&lt;b&gt;Slots Key&lt;/b&gt; (ReelMachine.cs:148)&lt;br&gt;Trigger: Every reel spin (~12–20/day)&lt;br&gt;Maxed: 1.3d · Mid: 2.6d">
+            <text x="130" y="59" text-anchor="end" fill="#f0ead9">Slots</text>
+            <rect x="140" y="55" width="145.3" height="9" rx="2" fill="#8a6f35"/>
+            <rect x="140" y="44" width="84.2"  height="11" rx="2" fill="#69b48d"/>
+            <text x="292" y="59" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9a9484">1.3d / 2.6d</text>
+          </g>
+          <!-- Cards -->
+          <g class="tip" data-tip="&lt;b&gt;Cards Key&lt;/b&gt; (BoosterCards.cs:134)&lt;br&gt;Trigger: Every booster pack opened (~6–11/day)&lt;br&gt;Maxed: 2.2d · Mid: 5.2d">
+            <text x="130" y="92" text-anchor="end" fill="#f0ead9">Cards</text>
+            <rect x="140" y="88" width="206.4" height="9" rx="2" fill="#8a6f35"/>
+            <rect x="140" y="77" width="130.6" height="11" rx="2" fill="#69b48d"/>
+            <text x="353" y="92" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9a9484">2.2d / 5.2d</text>
+          </g>
+          <!-- Claw -->
+          <g class="tip" data-tip="&lt;b&gt;Claw Key&lt;/b&gt; (Claw.cs:97)&lt;br&gt;Trigger: Every claw release (~6–9/day)&lt;br&gt;Maxed: 2.8d · Mid: 5.3d">
+            <text x="130" y="125" text-anchor="end" fill="#f0ead9">Claw</text>
+            <rect x="140" y="121" width="208.1" height="9" rx="2" fill="#8a6f35"/>
+            <rect x="140" y="110" width="151.9" height="11" rx="2" fill="#69b48d"/>
+            <text x="355" y="125" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9a9484">2.8d / 5.3d</text>
+          </g>
+          <!-- Gacha -->
+          <g class="tip" data-tip="&lt;b&gt;Gacha Key&lt;/b&gt; (Gashapon.cs:187)&lt;br&gt;Trigger: Every capsule vended (5 lanes, ~4.5–8/day)&lt;br&gt;Maxed: 3.0d · Mid: 6.9d">
+            <text x="130" y="158" text-anchor="end" fill="#f0ead9">Gacha</text>
+            <rect x="140" y="154" width="231.4" height="9" rx="2" fill="#8a6f35"/>
+            <rect x="140" y="143" width="157.9" height="11" rx="2" fill="#69b48d"/>
+            <text x="378" y="158" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9a9484">3.0d / 6.9d</text>
+          </g>
+          <!-- Scratch -->
+          <g class="tip" data-tip="&lt;b&gt;Scratch Key&lt;/b&gt; (BoosterCards.cs:290)&lt;br&gt;Trigger: Every scratch ticket (~3–6.5/day)&lt;br&gt;Maxed: 3.8d · Mid: 10.6d">
+            <text x="130" y="191" text-anchor="end" fill="#f0ead9">Scratch</text>
+            <rect x="140" y="187" width="269.2" height="9" rx="2" fill="#8a6f35"/>
+            <rect x="140" y="176" width="178.8" height="11" rx="2" fill="#69b48d"/>
+            <text x="416" y="191" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9a9484">3.8d / 10.6d</text>
+          </g>
+          <!-- Bingo -->
+          <g class="tip" data-tip="&lt;b&gt;Bingo Key&lt;/b&gt; (Bingo.cs:317)&lt;br&gt;Trigger: Full House blackout ONLY (~1.5–2.2/day)&lt;br&gt;Maxed: 11.5d · Mid: 21.1d">
+            <text x="130" y="224" text-anchor="end" fill="#f0ead9">Bingo</text>
+            <rect x="140" y="220" width="329.9" height="9" rx="2" fill="#8a6f35"/>
+            <rect x="140" y="209" width="276.4" height="11" rx="2" fill="#69b48d"/>
+            <text x="477" y="224" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#9a9484">11.5d / 21.1d</text>
+          </g>
+          <!-- Derby -->
+          <g class="tip" data-tip="&lt;b&gt;Derby Key&lt;/b&gt; (BonusTable.cs:303)&lt;br&gt;Trigger: Back-to-back wins (0.38²=14.4%, ~0.45–0.75/day)&lt;br&gt;Maxed: 33.7d · Mid: 70.4d">
+            <text x="130" y="257" text-anchor="end" fill="#e3b34c">Derby</text>
+            <rect x="140" y="253" width="436.1" height="9" rx="2" fill="#8a6f35"/>
+            <rect x="140" y="242" width="371.2" height="11" rx="2" fill="#e3b34c"/>
+            <text x="583" y="257" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#e3b34c">33.7d / 70.4d</text>
+          </g>
+          <!-- Roulette -->
+          <g class="tip" data-tip="&lt;b&gt;Roulette Key&lt;/b&gt; (BonusTable.cs:293)&lt;br&gt;Trigger: Back-to-back SAME pocket (1/21, ~0.19–0.33/day)&lt;br&gt;Maxed: 75.8d · Mid: 166.8d (1.9× beyond D40 wall!)">
+            <text x="130" y="290" text-anchor="end" fill="#d4573a" font-weight="600">Roulette</text>
+            <rect x="140" y="286" width="512.1" height="9" rx="2" fill="#7c3525"/>
+            <rect x="140" y="275" width="442.6" height="11" rx="2" fill="#d4573a"/>
+            <text x="659" y="290" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#d4573a">75.8d / 167d</text>
+          </g>
+          <!-- Jumbo -->
+          <g class="tip" data-tip="&lt;b&gt;Jumbo Key&lt;/b&gt; (Rewards.cs:222)&lt;br&gt;Trigger: Jumbo scores Natural 20 (1/20, ~0.12–0.25/day)&lt;br&gt;Maxed: 100.1d · Mid: 264.2d (2.5× beyond D40 wall!)">
+            <text x="130" y="323" text-anchor="end" fill="#d4573a" font-weight="600">Jumbo</text>
+            <rect x="140" y="319" width="552.7" height="9" rx="2" fill="#7c3525"/>
+            <rect x="140" y="308" width="467.1" height="11" rx="2" fill="#d4573a"/>
+            <text x="700" y="323" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#d4573a">100d / 264d</text>
+          </g>
+          <!-- Lottery -->
+          <g class="tip" data-tip="&lt;b&gt;Lottery Key — HARD BOTTLENECK&lt;/b&gt; (Lottery.cs:156)&lt;br&gt;Trigger: 3-of-3 Jackpot (1/84 = 1.19%, ~0.036–0.060/day)&lt;br&gt;Maxed: 417d · Mid: 881d (10.4× beyond D40 wall!)">
+            <text x="130" y="356" text-anchor="end" fill="#ff8669" font-weight="700">Lottery</text>
+            <rect x="140" y="352" width="658.8" height="9" rx="2" fill="#7c3525"/>
+            <rect x="140" y="341" width="592.9" height="11" rx="2" fill="#ff6647"/>
+            <text x="742" y="337" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#ff8669" font-weight="600">417d / 881d</text>
+          </g>
+        </g>
+      </svg>
+      <div class="chart-note">Expected days = <code>E[min(Geom(p), 80)] / key_attempts_per_day</code>, where <code>E[attempts] = 31.7</code> (Mid) and <code>24.4–25.8</code> (Maxed). 20,000-trial Monte Carlo with all 10 machines active from Day 1 yields median <b>315.9 days</b> to Key #10 (p10 = 107.8d, p90 = 1,000.2d) and <b>P(Escape ≤ Day 40) = 0.72%</b>.</div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mechanic (Branch)</th>
+            <th>Key Roll Hook (<code>file:line</code>)</th>
+            <th>Train Progress Hook (1/12)</th>
+            <th class="r">Key Rolls/d (Mid→Late)</th>
+            <th class="r">Prog Ev/d (Mid→Late)</th>
+            <th class="r">E[Days] to Key (Late)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Slots</b> <span class="muted">(slot, 32r)</span></td><td class="mono">ReelMachine.cs:148 · every spin</td><td>Triple Train (3× Derby) <code>Rewards.cs:250</code></td><td class="r mono">12.0 → 20.0</td><td class="r mono">0.35 → 0.70</td><td class="r mono good">1.3 d</td></tr>
+          <tr><td><b>Cards</b> <span class="muted">(tcg, 36r)</span></td><td class="mono">BoosterCards.cs:134 · every pack</td><td>Pack has card ≥ 6 (53–96%) <code>:172</code></td><td class="r mono">6.0 → 11.0</td><td class="r mono">5.00 → 10.50</td><td class="r mono good">2.2 d</td></tr>
+          <tr><td><b>Claw</b> <span class="muted">(dozer, 33r)</span></td><td class="mono">Claw.cs:97 · every claw drop</td><td>Every claw drop (1/8 shots) <code>:97</code></td><td class="r mono">6.0 → 9.0</td><td class="r mono">6.00 → 9.00</td><td class="r mono good">2.8 d</td></tr>
+          <tr><td><b>Gacha</b> <span class="muted">(tcg, 36r)</span></td><td class="mono">Gashapon.cs:187 · every capsule</td><td>Every piñata popped <code>:228</code></td><td class="r mono">4.5 → 8.0</td><td class="r mono">4.50 → 8.00</td><td class="r mono good">3.0 d</td></tr>
+          <tr><td><b>Scratch</b> <span class="muted">(lottery, 33r)</span></td><td class="mono">BoosterCards.cs:290 · every ticket</td><td>Winning ticket (72–95%) <code>:334</code></td><td class="r mono">3.0 → 6.5</td><td class="r mono">2.30 → 5.80</td><td class="r mono good">3.8 d</td></tr>
+          <tr><td><b>Bingo</b> <span class="muted">(bingo, 32r)</span></td><td class="mono">Bingo.cs:317 · Full House only</td><td>Any Bingo line (<b>~17–20/d!</b>) <code>:317</code></td><td class="r mono">1.5 → 2.2</td><td class="r mono gold">14.0 → 20.0</td><td class="r mono">11.5 d</td></tr>
+          <tr><td><b>Derby</b> <span class="muted">(bingo, 32r)</span></td><td class="mono">BonusTable.cs:303 · repeat win (0.38²)</td><td>Any Derby win (38% fav) <code>:303</code></td><td class="r mono">0.45 → 0.75</td><td class="r mono">1.15 → 1.95</td><td class="r mono gold">33.7 d</td></tr>
+          <tr class="danger"><td><b>Roulette</b> <span class="muted">(dozer, 33r)</span></td><td class="mono">BonusTable.cs:293 · repeat pocket (1/21)</td><td>Exact D20 = Pocket (1/21) <code>:293</code></td><td class="r mono bad">0.19 → 0.33</td><td class="r mono">0.19 → 0.33</td><td class="r mono bad">75.8 d</td></tr>
+          <tr class="danger"><td><b>Jumbo</b> <span class="muted">(lottery, 33r)</span></td><td class="mono">Rewards.cs:222 · Natural 20 only (1/20)</td><td>Every Jumbo scored <code>:222</code></td><td class="r mono bad">0.12 → 0.25</td><td class="r mono">2.40 → 4.50</td><td class="r mono bad">100.1 d</td></tr>
+          <tr class="danger"><td><b>Lottery</b> <span class="muted">(lottery, 33r)</span></td><td class="mono">Lottery.cs:156 · 3/3 Jackpot (1/84)</td><td>3/3 Jackpot (1/84) <code>:156</code></td><td class="r mono bad">0.036 → 0.060</td><td class="r mono">0.04 → 0.06</td><td class="r mono bad">417.0 d</td></tr>
+          <tr class="hl">
+            <td colspan="3"><b>Total Engaged Player Flow</b> (Benchmark 1.72m/d = 35.0 d/hr · Human 2.5m/d = 24.0 d/hr)</td>
+            <td class="r mono"><b>33.8 → 58.1/d</b></td>
+            <td class="r mono gold"><b>35.9 → 60.8/d</b></td>
+            <td class="r mono bad"><b>316d med.</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel gold">
+        <div class="label">Jackpot Loop Cadence &amp; $/hr Once Spinning</div>
+        <p style="margin-bottom:10px;">
+          At <b>35.9–60.8 achievement events/day</b>, the train averages <b>3.0–5.1 stops/day</b> — completing a full 9-stop repeatable pot loop (108 events) every <b>1.78–3.01 days</b> (first 10-stop lap: 1.97–3.34 days). Bingo lines alone drive ~35% of all train motion.
+        </p>
+        <div class="tbl-wrap" style="margin:8px 0 0;">
+          <table>
+            <thead><tr><th>Keys</th><th class="r">PotFor(k)</th><th class="r">Human $/hr (2.5m/d)</th><th class="r">Bench $/hr (1.72m/d)</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">1</td><td class="r mono">$50,000</td><td class="r mono">$0.40M–$0.68M/hr</td><td class="r mono">$0.58M–$0.99M/hr</td></tr>
+              <tr><td class="mono">3</td><td class="r mono">$491,549</td><td class="r mono">$3.92M–$6.65M/hr</td><td class="r mono">$5.72M–$9.69M/hr</td></tr>
+              <tr><td class="mono">5</td><td class="r mono">$1,607,660</td><td class="r mono">$12.8M–$21.7M/hr</td><td class="r mono">$18.7M–$31.7M/hr</td></tr>
+              <tr class="hl"><td class="mono"><b>6 (typical cap)</b></td><td class="r mono gold">$2,486,707</td><td class="r mono gold">$19.9M–$33.6M/hr</td><td class="r mono gold">$28.9M–$49.0M/hr</td></tr>
+              <tr><td class="mono">9 (max loop)</td><td class="r mono">$6,686,259</td><td class="r mono">$53.4M–$90.4M/hr</td><td class="r mono">$77.8M–$131.8M/hr</td></tr>
+              <tr><td class="mono">10 (3× Esc EV)</td><td class="r mono">$8.68M ($26.0M)</td><td class="r mono muted">one-shot climax</td><td class="r mono muted">one-shot climax</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel warn">
+        <div class="label">Does the Repeatable Pot Trivialize Late-Game Money?</div>
+        <p style="margin-bottom:10px;">
+          <b>The exact opposite happens:</b> it <b>floods early-mid game (Days 12–25)</b> and is <b>irrelevant in late game (Days 35–100)</b> because <code>JackpotLetters.cs:198</code> pays raw <code>Credit(Pot)</code> (skipping <code>CashMultiplier</code>) against a <code>1.42^d</code> target.
+        </p>
+        <div class="tbl-wrap" style="margin:8px 0 0;">
+          <table>
+            <thead><tr><th>Day</th><th class="r">DailyTarget</th><th class="r">Realistic Pot</th><th class="r">Pot / Target</th><th class="r">10-Key / Target</th></tr></thead>
+            <tbody>
+              <tr class="danger"><td class="mono">D15</td><td class="r mono">$33,500</td><td class="r mono">$491.5K (3k)</td><td class="r mono bad">1,467%</td><td class="r mono">25,901%</td></tr>
+              <tr class="danger"><td class="mono">D20</td><td class="r mono">$195,000</td><td class="r mono">$1.61M (5k)</td><td class="r mono bad">824%</td><td class="r mono">4,450%</td></tr>
+              <tr><td class="mono">D30</td><td class="r mono">$6,450,000</td><td class="r mono">$2.49M (6k)</td><td class="r mono gold">38.6%</td><td class="r mono gold">134.5%</td></tr>
+              <tr><td class="mono">D40</td><td class="r mono">$214,900,000</td><td class="r mono">$3.61M (7k)</td><td class="r mono muted">1.68%</td><td class="r mono muted">4.04%</td></tr>
+              <tr class="danger"><td class="mono">D60</td><td class="r mono">$238.8B</td><td class="r mono">$6.69M (9k)</td><td class="r mono bad">0.0028%</td><td class="r mono bad">0.0036%</td></tr>
+              <tr class="danger"><td class="mono">D100</td><td class="r mono">$53.73T</td><td class="r mono">$8.68M (10k)</td><td class="r mono bad">0.000016%</td><td class="r mono bad">0.000016%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="chart-note" style="margin-top:8px;"><b>Side Bug Found:</b> <code>CabinetShop.cs:444</code> tells escaping players <em>"Keep playing anytime,"</em> yet <code>CabinetSession.cs:117,442,548</code> permanently freeze launching, ticking, and <code>GiveUp()</code> whenever <code>Escaped == true</code>. Also 4/10 $5K key bonuses use raw <code>Credit</code> while 6/10 use multiplied <code>Cash</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION D: SHOP PROGRESSION -->
+  <section class="block" id="sec-d">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Section D · Shop Progression</div>
+        <h2>105 Nodes, $5.44B Spend, and the 83.6% Passive Tail</h2>
+      </div>
+      <div class="chips" style="margin:0;"><span class="chip">SkillTree.asset (105 nodes / 299 ranks)</span><span class="chip">SkillProgress.cs:73-82</span></div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-head">
+        <div class="chart-title">Chart D · Cumulative Run Tree Cost (Ranks 1–263, Log Scale) &amp; Cost Concentration</div>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--gold);height:3px;"></i>Undiscounted ($5.443B)</span>
+          <span><i class="swatch" style="background:var(--green);"></i>−25% Wholesale Parts ($4.083B)</span>
+          <span><i class="swatch" style="background:var(--red);height:2px;"></i>Rank-233 TypicalCash Cap</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 860 362" xmlns="http://www.w3.org/2000/svg" aria-label="Shop progression cost curve">
+        <!-- Gridlines y: log10(1K..10B) -> 300..36 -->
+        <g stroke="#232825" stroke-width="1">
+          <line x1="74" y1="262.3" x2="830" y2="262.3"/>
+          <line x1="74" y1="224.6" x2="830" y2="224.6"/>
+          <line x1="74" y1="186.9" x2="830" y2="186.9"/>
+          <line x1="74" y1="149.1" x2="830" y2="149.1"/>
+          <line x1="74" y1="111.4" x2="830" y2="111.4"/>
+          <line x1="74" y1="73.7"  x2="830" y2="73.7"/>
+        </g>
+        <!-- Shaded 83.6% Passive Tail (Ranks 198..263 -> x=642..830) -->
+        <rect x="642" y="36" width="188" height="264" fill="rgba(227,179,76,0.06)"/>
+        <line x1="743.4" y1="36" x2="743.4" y2="300" stroke="#d4573a" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <!-- Axes -->
+        <line x1="74" y1="300" x2="830" y2="300" stroke="#3b423d" stroke-width="1.5"/>
+        <line x1="74" y1="36"  x2="74"  y2="300" stroke="#3b423d" stroke-width="1.5"/>
+        <!-- Y Labels -->
+        <g font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="#7c7669" text-anchor="end">
+          <text x="66" y="266.3">$10K</text>
+          <text x="66" y="228.6">$100K</text>
+          <text x="66" y="190.9">$1M</text>
+          <text x="66" y="153.1">$10M</text>
+          <text x="66" y="115.4">$100M</text>
+          <text x="66" y="77.7">$1B</text>
+        </g>
+        <!-- X Labels -->
+        <g font-family="ui-monospace,Consolas,monospace" font-size="11.5" fill="#7c7669" text-anchor="middle">
+          <text x="74.0"  y="319">R1</text>
+          <text x="215.4" y="319">R50</text>
+          <text x="359.7" y="319">R100</text>
+          <text x="503.9" y="319">R150</text>
+          <text x="648.2" y="319" fill="#e3b34c">R200</text>
+          <text x="743.4" y="319" fill="#d4573a">R233</text>
+          <text x="830.0" y="319">R263</text>
+        </g>
+        <!-- Curves -->
+        <polyline fill="none" stroke="#e3b34c" stroke-width="3"
+          points="74.0,288.6 76.9,273.6 79.8,263.7 85.5,249.7 94.2,238.0 100.0,229.7 114.4,213.1 128.8,202.5 157.7,186.8 186.5,175.3 215.4,166.0 258.7,154.4 302.0,143.0 359.7,128.1 417.4,111.8 475.1,99.4 532.8,89.4 590.5,82.2 648.2,74.2 691.5,67.7 743.4,60.1 778.1,54.7 806.9,50.2 830.0,46.0"/>
+        <polyline fill="none" stroke="#69b48d" stroke-width="2.3" stroke-dasharray="6 3"
+          points="74.0,293.4 76.9,278.4 79.8,268.4 85.5,254.5 94.2,242.7 100.0,234.4 114.4,217.8 128.8,207.2 157.7,191.5 186.5,180.0 215.4,170.8 258.7,159.1 302.0,147.7 359.7,132.8 417.4,116.6 475.1,104.1 532.8,94.1 590.5,86.9 648.2,79.0 691.5,72.4 743.4,64.8 778.1,59.4 806.9,54.9 830.0,50.7"/>
+        <!-- Markers -->
+        <g class="tip" data-tip="&lt;b&gt;Campaign Day 30 (~$3.5M–$4.7M)&lt;/b&gt;&lt;br&gt;Reaches ~Rank 50–58 · All early machines active">
+          <circle cx="215.4" cy="166.0" r="5" fill="#6fa8c9" stroke="#0c0e0d" stroke-width="1.5"/>
+          <text x="223" y="182" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#6fa8c9">Camp D30 (~$4.7M)</text>
+        </g>
+        <g class="tip" data-tip="&lt;b&gt;Campaign Day 60 (~$58M–$69M)&lt;/b&gt;&lt;br&gt;Reaches ~Rank 115–128 · All 21 Majors ($39.6M) already affordable!">
+          <circle cx="403" cy="116" r="5" fill="#b98bd6" stroke="#0c0e0d" stroke-width="1.5"/>
+          <text x="394" y="106" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#b98bd6">Camp D60 (~$69M)</text>
+        </g>
+        <g class="tip" data-tip="&lt;b&gt;Rank 233 Cap&lt;/b&gt; (CabinetRules.cs:92)&lt;br&gt;TypicalCash caps flat at $9.05M; final 30 ranks cost $3.15B (57.9% of tree) without raising Lottery/Bingo multipliers.">
+          <text x="736" y="160" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#d4573a">TypicalCash</text>
+          <text x="736" y="174" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#d4573a">caps @ R233</text>
+        </g>
+        <text x="646" y="52" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#e3b34c">0 Majors · 83.6% of cost</text>
+        <!-- Stacked Cost Tier Bar at Bottom (y=334..350) -->
+        <g transform="translate(74,334)">
+          <rect x="0"   y="0" width="6"   height="14" fill="#69b48d" class="tip" data-tip="&lt;b&gt;21 Run Majors:&lt;/b&gt; $39.64M (0.73%)"/>
+          <rect x="6"   y="0" width="11"  height="14" fill="#6fa8c9" class="tip" data-tip="&lt;b&gt;Other ranks &amp;lt;$5M:&lt;/b&gt; $82.85M (1.52%)"/>
+          <rect x="17"  y="0" width="107" height="14" fill="#b98bd6" class="tip" data-tip="&lt;b&gt;$5M–$25M tier (71 ranks):&lt;/b&gt; $767.7M (14.10%)"/>
+          <rect x="124" y="0" width="397" height="14" fill="#e3b34c" class="tip" data-tip="&lt;b&gt;$25M–$100M passive sinks (54 ranks, 0 Majors):&lt;/b&gt; $2.856B (52.47%)"/>
+          <rect x="521" y="0" width="235" height="14" fill="#d4573a" class="tip" data-tip="&lt;b&gt;≥$100M passive sinks (12 ranks, 0 Majors):&lt;/b&gt; $1.697B (31.18%)"/>
+          <text x="322" y="11" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#0c0e0d" font-weight="700">52.5% ($25M–$100M sinks)</text>
+          <text x="638" y="11" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#f0ead9" font-weight="700">31.2% (≥$100M)</text>
+        </g>
+      </svg>
+      <div class="chart-note">Bottom bar shows share of the $5.443B Run spend: all <b>21 Run Majors combined ($39.64M)</b> occupy just 0.73% (barely 6px at left), while the 66 non-Major ranks ≥$25M consume <b>$4.553B (83.65%)</b>.</div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="tbl-wrap" style="margin-top:0;">
+          <table>
+            <thead><tr><th>Tree Slice (105 Nodes)</th><th class="r">Ranks</th><th class="r">Undiscounted</th><th class="r">−25% Disc.</th></tr></thead>
+            <tbody>
+              <tr><td><b>Run Board</b> (95 nodes, 8 branches)</td><td class="r mono">263</td><td class="r mono gold">$5,443,489,000</td><td class="r mono good">$4,082,616,750</td></tr>
+              <tr><td class="muted">↳ 21 Run Majors (post-audit)</td><td class="r mono">21</td><td class="r mono">$39,637,700 (0.73%)</td><td class="r mono">$29,728,275</td></tr>
+              <tr><td class="muted">↳ All 10 Escape Machines + prereqs</td><td class="r mono">16</td><td class="r mono">$5,011,500 (0.09%)</td><td class="r mono">$3,758,625</td></tr>
+              <tr><td class="muted">↳ Top 30 ranks (234–263, 0 Majors)</td><td class="r mono">30</td><td class="r mono bad">$3,152,063,500 (57.9%)</td><td class="r mono">$2,364,047,625</td></tr>
+              <tr><td class="muted">↳ Recovery −60% + Wholesale −25%</td><td class="r mono">≤Best</td><td class="r mono">$2.18B (−60% only)</td><td class="r mono">$1.63B (0.30×)*</td></tr>
+              <tr class="hl"><td><b>Afterlife Board</b> (10 nodes, 1 Major)</td><td class="r mono">36</td><td class="r mono">125,540,000 Chips</td><td class="r mono muted">no discount</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="chart-note">*Recovery discount (<code>SkillProgress.cs:12,80</code>) only applies while <code>RunRanks &lt; BestRunRanks</code>; pushing new peak ranks always pays the full Wholesale-discounted price (0.75×).</p>
+      </div>
+
+      <div>
+        <div class="tbl-wrap" style="margin-top:0;">
+          <table>
+            <thead><tr><th>Milestone (Cumul. Income vs. Tree)</th><th class="r">Cum. Income</th><th class="r">% of $4.08B</th><th class="r">Ranks</th></tr></thead>
+            <tbody>
+              <tr><td><b>Campaign Day 30</b> (across runs, smart)</td><td class="r mono">$4.65M ($3.54M norm)</td><td class="r mono">0.11%</td><td class="r mono">~55/263</td></tr>
+              <tr><td><b>Campaign Day 60</b> (across runs, smart)</td><td class="r mono gold">$69.2M ($58.1M norm)</td><td class="r mono">1.70%</td><td class="r mono">~120/263</td></tr>
+              <tr><td><b>Run 2 · Single-Run Day 30</b> (2.7×)</td><td class="r mono">$117.0M</td><td class="r mono">2.87%</td><td class="r mono">~132/263</td></tr>
+              <tr class="hl"><td><b>Run 4+ · Single-Run Day 30</b> (15.5×)</td><td class="r mono good">$4,199.7M ($4.20B)</td><td class="r mono good">102.9%</td><td class="r mono good">263/263 (D28)</td></tr>
+              <tr><td><b>Run 4+ · Single-Run Day 60</b> (hyp.*)</td><td class="r mono muted">$10.77B (dead D40)</td><td class="r mono muted">264%</td><td class="r mono muted">263/263</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel info" style="padding:14px 18px;margin-top:12px;">
+          <div class="label">Soft Walls &amp; Cost Structure</div>
+          <p style="font-size:13.5px;">Price smoothing eliminated abrupt single-rank jumps (max step after Rank 10 is <b>1.27×</b>). The real walls are <b>prestige gates</b>: at 1× income, Ranks 40–100 take 1.1–2.0d/rank (Soft Wall #1), Ranks 115–160 take 2.4–3.0d/rank (Soft Wall #2 — requires Run 2's 2.7×–4.4× Ledger), and Ranks 200–263 take <b>4.3–16.2d/rank</b> at 1× (only clearable once <code>p_cash_mult</code> r5 + <code>p_tree_discount</code> r5 compress them to 0.21–0.79d/rank). Also note Afterlife's 125.5M Chips takes ~3–4 deep runs (~45M–106M Chips on a $1.5B–$5B run).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION E: VERDICT & TOP 3 RISKS -->
+  <section class="block" id="sec-e">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Section E · Verdict &amp; Actionable Retuning</div>
+        <h2>Top 3 Balance Risks &amp; Concrete Number Changes</h2>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-head">
+        <div class="chart-title">Chart E · Current Build vs. Proposed Number-Only Fixes (Key Balance Metrics)</div>
+        <div class="legend">
+          <span><i class="swatch box" style="background:var(--red);"></i>Current Build (escape-endgame @ 815068d)</span>
+          <span><i class="swatch box" style="background:var(--green);"></i>With Top-3 Number Fixes Applied</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 860 228" xmlns="http://www.w3.org/2000/svg" aria-label="Before and after fix impact chart">
+        <!-- 4 clean side-by-side metric comparison cards inside SVG -->
+        <!-- Metric 1: Escape Win Rate (<=D40) -->
+        <g transform="translate(18,16)">
+          <rect width="194" height="196" rx="10" fill="#181c1a" stroke="#2a2f2c"/>
+          <text x="14" y="24" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#9a9484">P(10 KEYS ≤ DAY 40)</text>
+          <rect x="34" y="152" width="44" height="3" rx="2" fill="#d4573a" class="tip" data-tip="Current: 0.72% (median 316 days)"/>
+          <text x="56" y="145" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#d4573a" font-weight="700">0.72%</text>
+          <rect x="116" y="47" width="44" height="108" rx="3" fill="#69b48d" class="tip" data-tip="Proposed: 99.6% (median 15.8d once unlocked, ~26d incl. unlock ramp)"/>
+          <text x="138" y="40" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#69b48d" font-weight="700">99.6%</text>
+          <line x1="20" y1="155" x2="174" y2="155" stroke="#3b423d"/>
+          <text x="56" y="172" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6b665a">Now</text>
+          <text x="138" y="172" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">Fixed</text>
+          <text x="97" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#9a9484">316d → 15.8d med.</text>
+        </g>
+        <!-- Metric 2: Day 60 Target / Max Income -->
+        <g transform="translate(228,16)">
+          <rect width="194" height="196" rx="10" fill="#181c1a" stroke="#2a2f2c"/>
+          <text x="14" y="24" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#9a9484">DAY 60 TARGET / MAX INC</text>
+          <rect x="34" y="47" width="44" height="108" rx="3" fill="#d4573a" class="tip" data-tip="Current Day 60: $238.8B = 1,115× maxed income"/>
+          <text x="56" y="40" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#d4573a" font-weight="700">1,115×</text>
+          <rect x="116" y="137" width="44" height="18" rx="3" fill="#69b48d" class="tip" data-tip="Proposed Day 60 (15.5× Ledger): $525M = 2.45× max income (contested D45–55)"/>
+          <text x="138" y="130" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#69b48d" font-weight="700">2.45×</text>
+          <line x1="20" y1="155" x2="174" y2="155" stroke="#3b423d"/>
+          <text x="56" y="172" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6b665a">$238.8B</text>
+          <text x="138" y="172" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">$525M</text>
+          <text x="97" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#9a9484">FastGrowth 1.42→1.24</text>
+        </g>
+        <!-- Metric 3: Early Pot Shock (R1 D15 3-Key Pot / Target) -->
+        <g transform="translate(438,16)">
+          <rect width="194" height="196" rx="10" fill="#181c1a" stroke="#2a2f2c"/>
+          <text x="14" y="24" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#9a9484">R1 D15: 3-KEY POT / TGT</text>
+          <rect x="34" y="47" width="44" height="108" rx="3" fill="#d4573a" class="tip" data-tip="Current: $491.5K pot vs $33.5K D15 target = 14.7×"/>
+          <text x="56" y="40" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#d4573a" font-weight="700">14.7×</text>
+          <rect x="116" y="129" width="44" height="26" rx="3" fill="#69b48d" class="tip" data-tip="Proposed (12K base via Cash()): $118K pot vs $33.5K = 3.5× (exciting, not broken)"/>
+          <text x="138" y="122" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#69b48d" font-weight="700">3.5×</text>
+          <line x1="20" y1="155" x2="174" y2="155" stroke="#3b423d"/>
+          <text x="56" y="172" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6b665a">$492K</text>
+          <text x="138" y="172" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">$118K</text>
+          <text x="97" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#9a9484">Stops R1 pot flood</text>
+        </g>
+        <!-- Metric 4: Late Pot Relevance (R4+ 9-Key Loop Pot) -->
+        <g transform="translate(648,16)">
+          <rect width="194" height="196" rx="10" fill="#181c1a" stroke="#2a2f2c"/>
+          <text x="14" y="24" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#9a9484">R4+ 9-KEY LOOP POT</text>
+          <rect x="34" y="126" width="44" height="29" rx="3" fill="#d4573a" class="tip" data-tip="Current raw Credit(): $6.69M (3.1% of D40 target)"/>
+          <text x="56" y="119" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#d4573a" font-weight="700">$6.69M</text>
+          <rect x="116" y="47" width="44" height="108" rx="3" fill="#69b48d" class="tip" data-tip="Proposed Cash(12K base) × 15.48× Ledger: $24.84M (26% of proposed D45 target; 3× Esc = $96.7M!)"/>
+          <text x="138" y="40" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#69b48d" font-weight="700">$24.8M</text>
+          <line x1="20" y1="155" x2="174" y2="155" stroke="#3b423d"/>
+          <text x="56" y="172" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6b665a">3% D40</text>
+          <text x="138" y="172" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#69b48d">26% D45</text>
+          <text x="97" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#9a9484">3× Esc EV: $96.7M</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="risk-list">
+      <!-- RISK #1 -->
+      <article class="risk-card">
+        <div class="risk-top">
+          <div class="risk-title-wrap">
+            <span class="risk-rank">#1</span>
+            <div class="risk-title">The Escape Win Condition Is Mathematically Unreachable (&lt;0.7% Per Maxed Run)</div>
+          </div>
+          <span class="pill crit">CRITICAL · WIN-STATE BLOCKER</span>
+        </div>
+        <div class="risk-cols">
+          <div>
+            <p style="font-size:14.5px;color:var(--ink2);line-height:1.58;">
+              With Cabinet Mastery victory removed (<code>c3b0087</code>), THE ESCAPE is the game's only climax. Yet 4 mechanics gate their <code>2%–3.9%</code> key roll behind rare sub-events — <b>Lottery 3/3 (1/84 → 417 days)</b>, <b>Jumbo Nat 20 (1/20 → 100 days)</b>, <b>Roulette repeat pocket (1/21 → 76 days)</b>, and <b>Derby back-to-back win (14.4% → 34 days)</b> — while every run dies around Day 40 and wipes all keys &amp; pity (<code>CabinetSession.cs:486</code>). Across 800 simulated 263-rank campaigns, only <b>5 (0.63%)</b> ever escaped.
+            </p>
+            <div class="chips">
+              <span class="chip">Lottery.cs:156</span><span class="chip">Rewards.cs:222</span><span class="chip">BonusTable.cs:293,303</span><span class="chip">JackpotLetters.cs:11,27-28</span><span class="chip">CabinetSession.cs:486</span>
+            </div>
+          </div>
+          <div class="fix-box">
+            <div class="label">Concrete Number Changes (No Rewrite)</div>
+            <ul>
+              <li><code>Lottery.cs:156</code>: Roll key on <code>matches &gt;= 2</code> (22.6% of draws, ~1.05/d) and grant <b>guaranteed key</b> on <code>matches == 3</code>.</li>
+              <li><code>Rewards.cs:222</code>: Change Jumbo key eligibility from <code>natural</code> (20 only, 5%) → <code>hit.Face &gt;= 15</code> (30%, ~1.35/d).</li>
+              <li><code>BonusTable.cs:293,303</code>: Roll Roulette key on <b>every spin</b> (<code>key: true</code>, matching Slots/Cards/Claw/Gacha/Scratch) and Derby key on <b>any win</b> (<code>key: win</code>, 38%) instead of repeat-win.</li>
+              <li><code>JackpotLetters.cs:11,27</code>: Lower <code>Pity</code> <code>80 → 40</code> and raise base key chance <code>0.02 → 0.03</code> (scaling <code>0.025*ranks + 0.06*prestige</code>). <b>Result:</b> Median 10-key time drops <b>316d → 15.8d</b> (<b>99.6%</b> ≤ Day 40 once unlocked; ~Day 26–36 including unlock ramp).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- RISK #2 -->
+      <article class="risk-card r2">
+        <div class="risk-top">
+          <div class="risk-title-wrap">
+            <span class="risk-rank">#2</span>
+            <div class="risk-title">Fixed <code>DailyTarget</code> + <code>1.42^d</code> Cliff Breaks Return Runs, Endgame &amp; Double Down</div>
+          </div>
+          <span class="pill hard">HIGH · CORE PACING &amp; RISK/REWARD</span>
+        </div>
+        <div class="risk-cols">
+          <div>
+            <p style="font-size:14.5px;color:var(--ink2);line-height:1.58;">
+              Removing <code>IncomeTarget</code> solved the bug where convenience ranks punished the player, but left a curve designed only as a Run-1 floor: Days 1–15 stay flat ($5K→$33.5K) while return runs earn 10×–5,500× target (making 100% Double Down a 97–100% free button where even blind <code>always</code> wins 88.1%), followed by a <b>+42%/day</b> cliff that reaches $215M on Day 40 and <b>$238.8B on Day 60</b>.
+            </p>
+            <div class="chips">
+              <span class="chip">CabinetRules.cs:83-86,107-125</span><span class="chip">CabinetSession.cs:408</span>
+            </div>
+          </div>
+          <div class="fix-box">
+            <div class="label">Concrete Number Changes (No Rewrite)</div>
+            <ul>
+              <li><code>CabinetRules.cs:83-84</code>: Change <code>FastGrowth</code> <code>1.42 → 1.24</code>, <code>LastFastDay</code> <code>60 → 45</code>, <code>OriginalGrowth</code> <code>1.145 → 1.12</code>.</li>
+              <li><code>CabinetRules.cs:109</code>: Multiply <code>DailyTarget(day)</code> by <b>permanent-only</b> <code>Math.Pow(CashMultiplier, 0.55)</code> (never <code>RunRanks</code>!). Return runs stay genuinely faster (sub-linear 0.55 exponent), while Day 60 drops from <b>$238.8B → $525M</b> (contested at Days 45–55 instead of executing at Day 40).</li>
+              <li><code>CabinetRules.cs:107</code>: Once return targets are restored, dial <code>DoubleDownBonus</code> <code>1.0 → 0.65</code> so selective doubling stays +EV (~+15m faster) without turning blind <code>always</code> into an 88%-win cash printer.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- RISK #3 -->
+      <article class="risk-card r3">
+        <div class="risk-top">
+          <div class="risk-title-wrap">
+            <span class="risk-rank">#3</span>
+            <div class="risk-title">Unscaled Day-1 Escape Pot Floods Early Runs, Goes Extinct Late, Alongside an 83.6% Sink Tail</div>
+          </div>
+          <span class="pill easy">HIGH · ECONOMY SCALING</span>
+        </div>
+        <div class="risk-cols">
+          <div>
+            <p style="font-size:14.5px;color:var(--ink2);line-height:1.58;">
+              Activating the Escape pot from Day 1 with <code>50000 * k^1.6</code> paid via raw <code>Credit()</code> dumps $491K–$2.49M every 1.8–3.0 days onto Days 12–25 (inflating Campaign Day 60 income <b>4×</b> from $14.4M → $58.1M and trimming ~34 min off campaigns), yet drops to <b>1.7% of Day 40</b> and <b>0.0036% of Day 60</b> targets in late runs. Meanwhile, <code>TypicalCash</code> still caps at Rank 233 (<code>CabinetRules.cs:92</code>) while Ranks 198–263 hold 83.65% ($4.55B) of the Run tree with zero Major nodes.
+            </p>
+            <div class="chips">
+              <span class="chip">JackpotLetters.cs:32,59,198</span><span class="chip">CabinetRules.cs:92</span><span class="chip">SkillTree.asset</span><span class="chip">CabinetSession.cs:117,548</span>
+            </div>
+          </div>
+          <div class="fix-box">
+            <div class="label">Concrete Number Changes (No Rewrite)</div>
+            <ul>
+              <li><code>JackpotLetters.cs:32,198</code>: Lower base pot <code>50000 → 12000</code> and route arrival payout through <code>Cash(letters.Pot, ...)</code> instead of raw <code>Credit(...)</code>. Run 1 3-key pot drops <b>$492K → $118K</b> (3.5× D15 target), while Run 4+ 9-key pot rises <b>$6.69M → $24.84M</b> (and 3× Escape pays <b>$96.7M</b>!).</li>
+              <li><code>JackpotLetters.cs:59</code>: Raise train advance divisor <code>Next(12) → Next(18)</code> so Bingo's 20 lines/day yields a loop every ~2.7–4.5 days instead of 1.8 days.</li>
+              <li><code>CabinetRules.cs:92</code>: Add final anchor <code>(263, 12500000)</code> to <code>DailyCashBeforeMultipliers</code> so Lottery &amp; Bingo keep scaling past Rank 233; optionally trim ≥$25M Run ranks by <code>−30%</code> ($5.44B → ~$4.08B undiscounted).</li>
+              <li><b>Bonus bugfix:</b> Unlock post-Escape play in <code>CabinetSession.cs:117,442,548</code> (or update <code>CabinetShop.cs:444</code> copy) so dismissing the Escape ledger doesn't soft-lock the cabinet.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <span>Dice &amp; Destiny Balance Review · ult-slot (escape-endgame @ 815068d) · Generated 2026-12-23</span>
+    <span>Self-contained HTML · Zero external assets · Read-only static + Monte Carlo analysis</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // 1. Lightweight SVG Hover Tooltips
+  var tip = document.getElementById('tip');
+  function showTip(e, html){
+    tip.innerHTML = html;
+    tip.style.display = 'block';
+    moveTip(e);
+  }
+  function moveTip(e){
+    var x = e.clientX + 14, y = e.clientY + 14;
+    if (x + 300 > window.innerWidth) x = e.clientX - 304;
+    if (y + 120 > window.innerHeight) y = e.clientY - 110;
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
+  }
+  function hideTip(){ tip.style.display = 'none'; }
+  var tips = document.querySelectorAll('.tip');
+  for (var i = 0; i < tips.length; i++){
+    (function(el){
+      el.addEventListener('mouseenter', function(e){ showTip(e, el.getAttribute('data-tip') || ''); });
+      el.addEventListener('mousemove', moveTip);
+      el.addEventListener('mouseleave', hideTip);
+    })(tips[i]);
+  }
+
+  // 2. Interactive Double Down Misses Switcher (m = 0, 2, 4)
+  var ddData = [
+    { T:13500, p2:0.6777, dz:0.3091, L:24000,   name:'Day 5 · Run 1' },
+    { T:13500, p2:1.0,    dz:0.0,    L:235000,  name:'Day 5 · Run 2+' },
+    { T:195000, p2:0.3186, dz:0.5820, L:5825000, name:'Day 20 · Run 1' },
+    { T:195000, p2:0.9804, dz:0.0196, L:12400000,name:'Day 20 · R1+Esc' },
+    { T:195000, p2:1.0,    dz:0.0,    L:63750000,name:'Day 20 · Run 2+' },
+    { T:6450000, p2:1.0,   dz:0.0,    L:1207500000,name:'Day 30 · Run 4+' },
+    { T:106600000, p2:0.4069, dz:0.5290, L:1642029000,name:'Day 38 · Run 4+' },
+    { T:238792300000, p2:0.0, dz:0.0, L:1642029000,name:'Day 60 · Maxed' }
+  ];
+  function fmtUSD(v){
+    var sign = v < 0 ? '\u2212' : '+';
+    var a = Math.abs(v);
+    if (a < 1) return '$0';
+    if (a >= 1e9) return sign + '$' + (a/1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return sign + '$' + (a/1e6).toFixed(2) + 'M';
+    return sign + '$' + Math.round(a).toLocaleString('en-US');
+  }
+  function updateDD(m){
+    var q = 1 / (6 - m);
+    var lblMap = {0:'0 Misses \u00b7 1/6 Fatal Risk', 2:'2 Misses \u00b7 1/4 Fatal Risk', 4:'4 Misses \u00b7 1/2 Fatal Risk'};
+    document.getElementById('b-mode-lbl').textContent = lblMap[m];
+    document.getElementById('ev-m-hdr').textContent = 'm=' + m;
+    var y0 = 182, scale = 1.25;
+    for (var i = 0; i < ddData.length; i++){
+      var d = ddData[i];
+      var raw = d.p2 * d.T;
+      var net = raw - d.dz * (q * d.L + (1 - q) * 0.15 * d.L);
+      var pct = d.T > 0 ? (net / d.T) * 100 : 0;
+      var row = document.querySelector('#ev-table tr[data-row="'+i+'"]');
+      if (row){
+        var nc = row.querySelector('.netcell');
+        nc.textContent = (i === 7) ? '$0' : fmtUSD(net);
+        nc.className = 'r mono netcell ' + (i === 7 ? 'muted' : net >= 0 ? 'good' : 'bad');
+      }
+      var g = document.querySelector('#chart-b-bars g[data-idx="'+i+'"]');
+      if (g && i < 7){
+        var bar = g.querySelector('.netbar');
+        var lbl = g.querySelector('.netlbl');
+        var cl = Math.max(-118, Math.min(105, pct));
+        if (cl >= 0){
+          var h = cl * scale;
+          bar.setAttribute('y', (y0 - h).toFixed(1));
+          bar.setAttribute('height', h.toFixed(1));
+          bar.setAttribute('fill', '#69b48d');
+          lbl.setAttribute('y', (y0 - h - 6).toFixed(1));
+          lbl.setAttribute('fill', '#69b48d');
+          lbl.textContent = '+' + Math.round(pct) + '%';
+        } else {
+          var h2 = (-cl) * scale;
+          bar.setAttribute('y', y0);
+          bar.setAttribute('height', h2.toFixed(1));
+          bar.setAttribute('fill', '#d4573a');
+          lbl.setAttribute('y', (y0 + Math.min(h2, 142) - 5).toFixed(1));
+          lbl.setAttribute('fill', '#f0ead9');
+          lbl.textContent = '\u2212' + Math.round(-pct) + '%';
+        }
+        g.setAttribute('data-tip', '<b>' + d.name + ' (m=' + m + ', 1/' + (6-m) + ' fatal)</b><br>Raw EV: ' + fmtUSD(raw) + ' (+' + (d.p2*100).toFixed(1) + '%)<br>Net Risk-Adj EV: ' + fmtUSD(net) + ' (' + (pct>=0?'+':'\u2212') + Math.abs(pct).toFixed(0) + '% of T)');
+      }
+    }
+  }
+  var btns = document.querySelectorAll('#miss-seg button');
+  for (var b = 0; b < btns.length; b++){
+    btns[b].addEventListener('click', function(){
+      for (var k = 0; k < btns.length; k++) btns[k].classList.remove('active');
+      this.classList.add('active');
+      updateDD(parseInt(this.getAttribute('data-m'), 10));
+    });
+  }
+
+  // 3. Active Section Highlight in Sticky Nav
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.navlinks a'));
+  var secs = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function syncNav(){
+    var pos = window.scrollY + 120, active = 0;
+    for (var i = 0; i < secs.length; i++){
+      if (secs[i] && secs[i].offsetTop <= pos) active = i;
+    }
+    for (var j = 0; j < navLinks.length; j++){
+      navLinks[j].classList.toggle('active', j === active);
+    }
+  }
+  window.addEventListener('scroll', syncNav, {passive:true});
+  syncNav();
+})();
+</script>
+</body>
+</html>
